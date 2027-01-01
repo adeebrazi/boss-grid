@@ -1,0 +1,2121 @@
+{
+ "heroes": [
+  {
+   "id": "barbarian_king",
+   "name": "Barbarian King",
+   "village": "home",
+   "image": "skin-barbarian_king-classic"
+  },
+  {
+   "id": "archer_queen",
+   "name": "Archer Queen",
+   "village": "home",
+   "image": "skin-archer_queen-classic"
+  },
+  {
+   "id": "minion_prince",
+   "name": "Minion Prince",
+   "village": "home",
+   "image": "skin-minion_prince-classic"
+  },
+  {
+   "id": "grand_warden",
+   "name": "Grand Warden",
+   "village": "home",
+   "image": "skin-grand_warden-classic"
+  },
+  {
+   "id": "royal_champion",
+   "name": "Royal Champion",
+   "village": "home",
+   "image": "skin-royal_champion-classic"
+  },
+  {
+   "id": "dragon_duke",
+   "name": "Dragon Duke",
+   "village": "home",
+   "image": "skin-dragon_duke-classic"
+  },
+  {
+   "id": "battle_machine",
+   "name": "Battle Machine",
+   "village": "builder",
+   "image": "skin-battle_machine-classic"
+  },
+  {
+   "id": "battle_copter",
+   "name": "Battle Copter",
+   "village": "builder",
+   "image": "skin-battle_copter-classic"
+  }
+ ],
+ "skins": {
+  "barbarian_king": [
+   {
+    "id": "skin-barbarian_king-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-barbarian_king-anime",
+    "name": "Anime"
+   },
+   {
+    "id": "skin-barbarian_king-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-barbarian_king-beast",
+    "name": "Beast"
+   },
+   {
+    "id": "skin-barbarian_king-champion",
+    "name": "Champion"
+   },
+   {
+    "id": "skin-barbarian_king-chess",
+    "name": "Chess"
+   },
+   {
+    "id": "skin-barbarian_king-clashfest",
+    "name": "Clash Fest"
+   },
+   {
+    "id": "skin-barbarian_king-clashmas",
+    "name": "Clashmas"
+   },
+   {
+    "id": "skin-barbarian_king-clashoween",
+    "name": "Clashoween"
+   },
+   {
+    "id": "skin-barbarian_king-clockwork",
+    "name": "Clockwork"
+   },
+   {
+    "id": "skin-barbarian_king-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-barbarian_king-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-barbarian_king-darkages",
+    "name": "Dark Ages"
+   },
+   {
+    "id": "skin-barbarian_king-darkdays",
+    "name": "Dark Days"
+   },
+   {
+    "id": "skin-barbarian_king-desertnights",
+    "name": "Desert Nights"
+   },
+   {
+    "id": "skin-barbarian_king-dragon",
+    "name": "Dragon"
+   },
+   {
+    "id": "skin-barbarian_king-fierce",
+    "name": "Fierce"
+   },
+   {
+    "id": "skin-barbarian_king-frostage",
+    "name": "Frost Age"
+   },
+   {
+    "id": "skin-barbarian_king-future",
+    "name": "Future"
+   },
+   {
+    "id": "skin-barbarian_king-ghost",
+    "name": "Ghost"
+   },
+   {
+    "id": "skin-barbarian_king-gingerbread",
+    "name": "Gingerbread"
+   },
+   {
+    "id": "skin-barbarian_king-gladiator",
+    "name": "Gladiator"
+   },
+   {
+    "id": "skin-barbarian_king-goblin",
+    "name": "Goblin"
+   },
+   {
+    "id": "skin-barbarian_king-golem",
+    "name": "Golem"
+   },
+   {
+    "id": "skin-barbarian_king-ice",
+    "name": "Ice"
+   },
+   {
+    "id": "skin-barbarian_king-japan",
+    "name": "Japan"
+   },
+   {
+    "id": "skin-barbarian_king-jolly",
+    "name": "Jolly"
+   },
+   {
+    "id": "skin-barbarian_king-judgement",
+    "name": "Judgement"
+   },
+   {
+    "id": "skin-barbarian_king-jungle",
+    "name": "Jungle"
+   },
+   {
+    "id": "skin-barbarian_king-league",
+    "name": "League"
+   },
+   {
+    "id": "skin-barbarian_king-lunar",
+    "name": "Lunar"
+   },
+   {
+    "id": "skin-barbarian_king-lny",
+    "name": "Lunar New Year"
+   },
+   {
+    "id": "skin-barbarian_king-magic",
+    "name": "Magic"
+   },
+   {
+    "id": "skin-barbarian_king-mythology",
+    "name": "Mythology"
+   },
+   {
+    "id": "skin-barbarian_king-ofthenorth",
+    "name": "Of the North"
+   },
+   {
+    "id": "skin-barbarian_king-olympian",
+    "name": "Olympian"
+   },
+   {
+    "id": "skin-barbarian_king-painter",
+    "name": "Painter"
+   },
+   {
+    "id": "skin-barbarian_king-party",
+    "name": "Party"
+   },
+   {
+    "id": "skin-barbarian_king-pekka",
+    "name": "Pekka"
+   },
+   {
+    "id": "skin-barbarian_king-pirate",
+    "name": "Pirate"
+   },
+   {
+    "id": "skin-barbarian_king-pixel",
+    "name": "Pixel"
+   },
+   {
+    "id": "skin-barbarian_king-primal",
+    "name": "Primal"
+   },
+   {
+    "id": "skin-barbarian_king-rouge",
+    "name": "Rouge"
+   },
+   {
+    "id": "skin-barbarian_king-skeleton",
+    "name": "Skeleton"
+   },
+   {
+    "id": "skin-barbarian_king-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-barbarian_king-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-barbarian_king-space",
+    "name": "Space"
+   },
+   {
+    "id": "skin-barbarian_king-summer",
+    "name": "Summer"
+   },
+   {
+    "id": "skin-barbarian_king-ttrpg",
+    "name": "TTRPG"
+   },
+   {
+    "id": "skin-barbarian_king-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-barbarian_king-wwe",
+    "name": "WWE"
+   },
+   {
+    "id": "skin-barbarian_king-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-barbarian_king-warrior",
+    "name": "Warrior"
+   },
+   {
+    "id": "skin-barbarian_king-wastelands",
+    "name": "Wastelands"
+   },
+   {
+    "id": "skin-barbarian_king-wildwest",
+    "name": "Wild West"
+   },
+   {
+    "id": "skin-barbarian_king-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "archer_queen": [
+   {
+    "id": "skin-archer_queen-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-archer_queen-anime",
+    "name": "Anime"
+   },
+   {
+    "id": "skin-archer_queen-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-archer_queen-autumn",
+    "name": "Autumn"
+   },
+   {
+    "id": "skin-archer_queen-champion",
+    "name": "Champion"
+   },
+   {
+    "id": "skin-archer_queen-chess",
+    "name": "Chess"
+   },
+   {
+    "id": "skin-archer_queen-clashmas",
+    "name": "Clashmas"
+   },
+   {
+    "id": "skin-archer_queen-clashoween",
+    "name": "Clashoween"
+   },
+   {
+    "id": "skin-archer_queen-clockwork",
+    "name": "Clockwork"
+   },
+   {
+    "id": "skin-archer_queen-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-archer_queen-cyberclash",
+    "name": "Cyber Clash"
+   },
+   {
+    "id": "skin-archer_queen-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-archer_queen-darkages",
+    "name": "Dark Ages"
+   },
+   {
+    "id": "skin-archer_queen-darkdays",
+    "name": "Dark Days"
+   },
+   {
+    "id": "skin-archer_queen-desertnights",
+    "name": "Desert Nights"
+   },
+   {
+    "id": "skin-archer_queen-dragon",
+    "name": "Dragon"
+   },
+   {
+    "id": "skin-archer_queen-elvenarcher",
+    "name": "Elven Archer"
+   },
+   {
+    "id": "skin-archer_queen-fire",
+    "name": "Fire"
+   },
+   {
+    "id": "skin-archer_queen-football",
+    "name": "Football"
+   },
+   {
+    "id": "skin-archer_queen-frostage",
+    "name": "Frost Age"
+   },
+   {
+    "id": "skin-archer_queen-future",
+    "name": "Future"
+   },
+   {
+    "id": "skin-archer_queen-ghost",
+    "name": "Ghost"
+   },
+   {
+    "id": "skin-archer_queen-gingerbread",
+    "name": "Gingerbread"
+   },
+   {
+    "id": "skin-archer_queen-gladiator",
+    "name": "Gladiator"
+   },
+   {
+    "id": "skin-archer_queen-goblin",
+    "name": "Goblin"
+   },
+   {
+    "id": "skin-archer_queen-hearthunter",
+    "name": "Heart Hunter"
+   },
+   {
+    "id": "skin-archer_queen-ice",
+    "name": "Ice"
+   },
+   {
+    "id": "skin-archer_queen-japan",
+    "name": "Japan"
+   },
+   {
+    "id": "skin-archer_queen-jolly",
+    "name": "Jolly"
+   },
+   {
+    "id": "skin-archer_queen-jungle",
+    "name": "Jungle"
+   },
+   {
+    "id": "skin-archer_queen-justice",
+    "name": "Justice"
+   },
+   {
+    "id": "skin-archer_queen-league",
+    "name": "League"
+   },
+   {
+    "id": "skin-archer_queen-lunar",
+    "name": "Lunar"
+   },
+   {
+    "id": "skin-archer_queen-lny",
+    "name": "Lunar New Year"
+   },
+   {
+    "id": "skin-archer_queen-magic",
+    "name": "Magic"
+   },
+   {
+    "id": "skin-archer_queen-miner",
+    "name": "Miner"
+   },
+   {
+    "id": "skin-archer_queen-mythology",
+    "name": "Mythology"
+   },
+   {
+    "id": "skin-archer_queen-ofthenorth",
+    "name": "Of the North"
+   },
+   {
+    "id": "skin-archer_queen-olympian",
+    "name": "Olympian"
+   },
+   {
+    "id": "skin-archer_queen-painter",
+    "name": "Painter"
+   },
+   {
+    "id": "skin-archer_queen-party",
+    "name": "Party"
+   },
+   {
+    "id": "skin-archer_queen-pirate",
+    "name": "Pirate"
+   },
+   {
+    "id": "skin-archer_queen-pixel",
+    "name": "Pixel"
+   },
+   {
+    "id": "skin-archer_queen-primal",
+    "name": "Primal"
+   },
+   {
+    "id": "skin-archer_queen-rouge",
+    "name": "Rouge"
+   },
+   {
+    "id": "skin-archer_queen-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-archer_queen-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-archer_queen-space",
+    "name": "Space"
+   },
+   {
+    "id": "skin-archer_queen-spooky",
+    "name": "Spooky"
+   },
+   {
+    "id": "skin-archer_queen-summer",
+    "name": "Summer"
+   },
+   {
+    "id": "skin-archer_queen-ttrpg",
+    "name": "TTRPG"
+   },
+   {
+    "id": "skin-archer_queen-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-archer_queen-valkyrie",
+    "name": "Valkyrie"
+   },
+   {
+    "id": "skin-archer_queen-wwe",
+    "name": "WWE"
+   },
+   {
+    "id": "skin-archer_queen-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-archer_queen-warrior",
+    "name": "Warrior"
+   },
+   {
+    "id": "skin-archer_queen-wildwest",
+    "name": "Wild West"
+   },
+   {
+    "id": "skin-archer_queen-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "minion_prince": [
+   {
+    "id": "skin-minion_prince-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-minion_prince-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-minion_prince-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-minion_prince-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-minion_prince-darkdays",
+    "name": "Dark Days"
+   },
+   {
+    "id": "skin-minion_prince-desertnights",
+    "name": "Desert Nights"
+   },
+   {
+    "id": "skin-minion_prince-frostage",
+    "name": "Frost Age"
+   },
+   {
+    "id": "skin-minion_prince-japan",
+    "name": "Japan"
+   },
+   {
+    "id": "skin-minion_prince-league",
+    "name": "League"
+   },
+   {
+    "id": "skin-minion_prince-lich",
+    "name": "Lich"
+   },
+   {
+    "id": "skin-minion_prince-lny",
+    "name": "Lunar New Year"
+   },
+   {
+    "id": "skin-minion_prince-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-minion_prince-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-minion_prince-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-minion_prince-wwe",
+    "name": "WWE"
+   },
+   {
+    "id": "skin-minion_prince-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-minion_prince-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "grand_warden": [
+   {
+    "id": "skin-grand_warden-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-grand_warden-anime",
+    "name": "Anime"
+   },
+   {
+    "id": "skin-grand_warden-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-grand_warden-champion",
+    "name": "Champion"
+   },
+   {
+    "id": "skin-grand_warden-clashoween",
+    "name": "Clashoween"
+   },
+   {
+    "id": "skin-grand_warden-clockwork",
+    "name": "Clockwork"
+   },
+   {
+    "id": "skin-grand_warden-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-grand_warden-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-grand_warden-darkages",
+    "name": "Dark Ages"
+   },
+   {
+    "id": "skin-grand_warden-darkdays",
+    "name": "Dark Days"
+   },
+   {
+    "id": "skin-grand_warden-desertnights",
+    "name": "Desert Nights"
+   },
+   {
+    "id": "skin-grand_warden-dragon",
+    "name": "Dragon"
+   },
+   {
+    "id": "skin-grand_warden-egypt",
+    "name": "Egypt"
+   },
+   {
+    "id": "skin-grand_warden-football",
+    "name": "Football"
+   },
+   {
+    "id": "skin-grand_warden-frostage",
+    "name": "Frost Age"
+   },
+   {
+    "id": "skin-grand_warden-future",
+    "name": "Future"
+   },
+   {
+    "id": "skin-grand_warden-ghost",
+    "name": "Ghost"
+   },
+   {
+    "id": "skin-grand_warden-gingerbread",
+    "name": "Gingerbread"
+   },
+   {
+    "id": "skin-grand_warden-gladiator",
+    "name": "Gladiator"
+   },
+   {
+    "id": "skin-grand_warden-goblin",
+    "name": "Goblin"
+   },
+   {
+    "id": "skin-grand_warden-gpoctober",
+    "name": "Gold Pass October"
+   },
+   {
+    "id": "skin-grand_warden-grandjudge",
+    "name": "Grand Judge"
+   },
+   {
+    "id": "skin-grand_warden-grandmage",
+    "name": "Grand Mage"
+   },
+   {
+    "id": "skin-grand_warden-halftime",
+    "name": "Halftime"
+   },
+   {
+    "id": "skin-grand_warden-ice",
+    "name": "Ice"
+   },
+   {
+    "id": "skin-grand_warden-japan",
+    "name": "Japan"
+   },
+   {
+    "id": "skin-grand_warden-jolly",
+    "name": "Jolly"
+   },
+   {
+    "id": "skin-grand_warden-jungle",
+    "name": "Jungle"
+   },
+   {
+    "id": "skin-grand_warden-league",
+    "name": "League"
+   },
+   {
+    "id": "skin-grand_warden-lny",
+    "name": "Lunar New Year"
+   },
+   {
+    "id": "skin-grand_warden-magic",
+    "name": "Magic"
+   },
+   {
+    "id": "skin-grand_warden-master",
+    "name": "Master"
+   },
+   {
+    "id": "skin-grand_warden-mythology",
+    "name": "Mythology"
+   },
+   {
+    "id": "skin-grand_warden-ofthenorth",
+    "name": "Of the North"
+   },
+   {
+    "id": "skin-grand_warden-olympian",
+    "name": "Olympian"
+   },
+   {
+    "id": "skin-grand_warden-painter",
+    "name": "Painter"
+   },
+   {
+    "id": "skin-grand_warden-party",
+    "name": "Party"
+   },
+   {
+    "id": "skin-grand_warden-pirate",
+    "name": "Pirate"
+   },
+   {
+    "id": "skin-grand_warden-pixel",
+    "name": "Pixel"
+   },
+   {
+    "id": "skin-grand_warden-primal",
+    "name": "Primal"
+   },
+   {
+    "id": "skin-grand_warden-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-grand_warden-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-grand_warden-space",
+    "name": "Space"
+   },
+   {
+    "id": "skin-grand_warden-summer",
+    "name": "Summer"
+   },
+   {
+    "id": "skin-grand_warden-ttrpg",
+    "name": "TTRPG"
+   },
+   {
+    "id": "skin-grand_warden-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-grand_warden-wwe",
+    "name": "WWE"
+   },
+   {
+    "id": "skin-grand_warden-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-grand_warden-warrior",
+    "name": "Warrior"
+   },
+   {
+    "id": "skin-grand_warden-wastelands",
+    "name": "Wastelands"
+   },
+   {
+    "id": "skin-grand_warden-wildwest",
+    "name": "Wild West"
+   },
+   {
+    "id": "skin-grand_warden-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "royal_champion": [
+   {
+    "id": "skin-royal_champion-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-royal_champion-anime",
+    "name": "Anime"
+   },
+   {
+    "id": "skin-royal_champion-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-royal_champion-champions",
+    "name": "Champions"
+   },
+   {
+    "id": "skin-royal_champion-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-royal_champion-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-royal_champion-darkages",
+    "name": "Dark Ages"
+   },
+   {
+    "id": "skin-royal_champion-darkdays",
+    "name": "Dark Days"
+   },
+   {
+    "id": "skin-royal_champion-desertnights",
+    "name": "Desert Nights"
+   },
+   {
+    "id": "skin-royal_champion-dragon",
+    "name": "Dragon"
+   },
+   {
+    "id": "skin-royal_champion-frostage",
+    "name": "Frost Age"
+   },
+   {
+    "id": "skin-royal_champion-future",
+    "name": "Future"
+   },
+   {
+    "id": "skin-royal_champion-ghost",
+    "name": "Ghost"
+   },
+   {
+    "id": "skin-royal_champion-gingerbread",
+    "name": "Gingerbread"
+   },
+   {
+    "id": "skin-royal_champion-gladiator",
+    "name": "Gladiator"
+   },
+   {
+    "id": "skin-royal_champion-goblin",
+    "name": "Goblin"
+   },
+   {
+    "id": "skin-royal_champion-ice",
+    "name": "Ice"
+   },
+   {
+    "id": "skin-royal_champion-japan",
+    "name": "Japan"
+   },
+   {
+    "id": "skin-royal_champion-jolly",
+    "name": "Jolly"
+   },
+   {
+    "id": "skin-royal_champion-jungle",
+    "name": "Jungle"
+   },
+   {
+    "id": "skin-royal_champion-league",
+    "name": "League"
+   },
+   {
+    "id": "skin-royal_champion-lny",
+    "name": "Lunar New Year"
+   },
+   {
+    "id": "skin-royal_champion-magic",
+    "name": "Magic"
+   },
+   {
+    "id": "skin-royal_champion-mythology",
+    "name": "Mythology"
+   },
+   {
+    "id": "skin-royal_champion-painter",
+    "name": "Painter"
+   },
+   {
+    "id": "skin-royal_champion-party",
+    "name": "Party"
+   },
+   {
+    "id": "skin-royal_champion-pirate",
+    "name": "Pirate"
+   },
+   {
+    "id": "skin-royal_champion-pixel",
+    "name": "Pixel"
+   },
+   {
+    "id": "skin-royal_champion-primal",
+    "name": "Primal"
+   },
+   {
+    "id": "skin-royal_champion-rouge",
+    "name": "Rouge"
+   },
+   {
+    "id": "skin-royal_champion-royalenchantress",
+    "name": "Royal Enchantress"
+   },
+   {
+    "id": "skin-royal_champion-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-royal_champion-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-royal_champion-space",
+    "name": "Space"
+   },
+   {
+    "id": "skin-royal_champion-summer",
+    "name": "Summer"
+   },
+   {
+    "id": "skin-royal_champion-ttrpg",
+    "name": "TTRPG"
+   },
+   {
+    "id": "skin-royal_champion-tempest",
+    "name": "Tempest"
+   },
+   {
+    "id": "skin-royal_champion-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-royal_champion-wwe",
+    "name": "WWE"
+   },
+   {
+    "id": "skin-royal_champion-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-royal_champion-warrior",
+    "name": "Warrior"
+   },
+   {
+    "id": "skin-royal_champion-wastelands",
+    "name": "Wastelands"
+   },
+   {
+    "id": "skin-royal_champion-wildwest",
+    "name": "Wild West"
+   },
+   {
+    "id": "skin-royal_champion-winter",
+    "name": "Winter"
+   },
+   {
+    "id": "skin-royal_champion-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "dragon_duke": [
+   {
+    "id": "skin-dragon_duke-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-dragon_duke-animefury",
+    "name": "Anime Fury"
+   },
+   {
+    "id": "skin-dragon_duke-cosmiccursepanicportal",
+    "name": "Cosmic Curse"
+   },
+   {
+    "id": "skin-dragon_duke-de",
+    "name": "DE"
+   },
+   {
+    "id": "skin-dragon_duke-drakanduke",
+    "name": "Drakan Duke"
+   },
+   {
+    "id": "skin-dragon_duke-mythology",
+    "name": "Mythology"
+   },
+   {
+    "id": "skin-dragon_duke-skeletonkingdom",
+    "name": "Skeleton Kingdom"
+   },
+   {
+    "id": "skin-dragon_duke-soundofclash",
+    "name": "Sound of Clash"
+   },
+   {
+    "id": "skin-dragon_duke-titan",
+    "name": "Titan"
+   },
+   {
+    "id": "skin-dragon_duke-wwe2",
+    "name": "WWE 2"
+   },
+   {
+    "id": "skin-dragon_duke-winterhunt",
+    "name": "Winter Hunt"
+   }
+  ],
+  "battle_machine": [
+   {
+    "id": "skin-battle_machine-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-battle_machine-armored",
+    "name": "Armored"
+   },
+   {
+    "id": "skin-battle_machine-steampunk",
+    "name": "Steampunk"
+   }
+  ],
+  "battle_copter": [
+   {
+    "id": "skin-battle_copter-classic",
+    "name": "Classic"
+   },
+   {
+    "id": "skin-battle_copter-boat",
+    "name": "Boat"
+   },
+   {
+    "id": "skin-battle_copter-steampunk",
+    "name": "Steampunk"
+   }
+  ]
+ },
+ "equipment": [
+  {
+   "id": "gear-aq_action_figure",
+   "name": "Action Figure",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_archer_puppet",
+   "name": "Archer Puppet",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_frozen_arrow",
+   "name": "Frozen Arrow",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_giant_arrow",
+   "name": "Giant Arrow",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_healer_puppet",
+   "name": "Healer Puppet",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_invisibility_vial",
+   "name": "Invisibility Vial",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_magic_mirror",
+   "name": "Magic Mirror",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-aq_monolith_arrow",
+   "name": "Monolith Arrow",
+   "hero": "archer_queen"
+  },
+  {
+   "id": "gear-bk_barbarian_puppet",
+   "name": "Barbarian Puppet",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_earthquake_boots",
+   "name": "Earthquake Boots",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_giant_gauntlet",
+   "name": "Giant Gauntlet",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_rage_vial",
+   "name": "Rage Vial",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_snake_bracelet",
+   "name": "Snake Bracelet",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_spiky_ball",
+   "name": "Spiky Ball",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_stick_horse",
+   "name": "Stick Horse",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-bk_vampstache",
+   "name": "Vampstache",
+   "hero": "barbarian_king"
+  },
+  {
+   "id": "gear-dd_electro_fangs",
+   "name": "Electro Fangs",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-dd_fire_heart",
+   "name": "Fire Heart",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-dd_flame_blower",
+   "name": "Flame Blower",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-dd_reverse_card",
+   "name": "Reverse Card",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-dd_rocket_backpack",
+   "name": "Rocket Backpack",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-dd_stun_blast",
+   "name": "Stun Blast",
+   "hero": "dragon_duke"
+  },
+  {
+   "id": "gear-gw_eternal_tome",
+   "name": "Eternal Tome",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_fireball",
+   "name": "Fireball",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_healing_tome",
+   "name": "Healing Tome",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_heroic_torch",
+   "name": "Heroic Torch",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_lavaloon_puppet",
+   "name": "Lavaloon Puppet",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_life_gem",
+   "name": "Life Gem",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-gw_rage_gem",
+   "name": "Rage Gem",
+   "hero": "grand_warden"
+  },
+  {
+   "id": "gear-mp_dark_crown",
+   "name": "Dark Crown",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-mp_dark_orb",
+   "name": "Dark Orb",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-mp_henchman_puppet",
+   "name": "Henchman Puppet",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-mp_iron_pants",
+   "name": "Iron Pants",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-mp_meteorite_sceptre",
+   "name": "Meteorite Sceptre",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-mp_power_pump",
+   "name": "Power Pump",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-portal_pendant",
+   "name": "Portal Pendant",
+   "hero": "minion_prince"
+  },
+  {
+   "id": "gear-rc_electro_boots",
+   "name": "Electro Boots",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_frost_flake",
+   "name": "Frost Flake",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_haste_vial",
+   "name": "Haste Vial",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_hog_rider_puppet",
+   "name": "Hog Rider Puppet",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_rocket_spear",
+   "name": "Rocket Spear",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_royal_gem",
+   "name": "Royal Gem",
+   "hero": "royal_champion"
+  },
+  {
+   "id": "gear-rc_seeking_shield",
+   "name": "Seeking Shield",
+   "hero": "royal_champion"
+  }
+ ],
+ "sceneries": [
+  {
+   "id": "scenery-10thclashiversary",
+   "name": "10th Clashiversary"
+  },
+  {
+   "id": "scenery-9thclashiversary",
+   "name": "9th Clashiversary"
+  },
+  {
+   "id": "scenery-anime",
+   "name": "Anime"
+  },
+  {
+   "id": "scenery-animefury",
+   "name": "Anime Fury"
+  },
+  {
+   "id": "scenery-autumn",
+   "name": "Autumn"
+  },
+  {
+   "id": "scenery-bbwinterforest",
+   "name": "BB Winter Forest"
+  },
+  {
+   "id": "scenery-booksofclash",
+   "name": "Books of Clash"
+  },
+  {
+   "id": "scenery-champion",
+   "name": "Champion"
+  },
+  {
+   "id": "scenery-chess",
+   "name": "Chess"
+  },
+  {
+   "id": "scenery-clashamania25",
+   "name": "Clashamania 25"
+  },
+  {
+   "id": "scenery-clasharama",
+   "name": "Clasharama"
+  },
+  {
+   "id": "scenery-clashball",
+   "name": "Clashball"
+  },
+  {
+   "id": "scenery-clashfest",
+   "name": "Clash Fest"
+  },
+  {
+   "id": "scenery-clashgames2024",
+   "name": "Clash Games 2024"
+  },
+  {
+   "id": "scenery-clashmas",
+   "name": "Clashmas"
+  },
+  {
+   "id": "scenery-clashoftitans",
+   "name": "Clash of Titans"
+  },
+  {
+   "id": "scenery-clashoween",
+   "name": "Clashoween"
+  },
+  {
+   "id": "scenery-clashyconstructs",
+   "name": "Clashy Constructs"
+  },
+  {
+   "id": "scenery-classic",
+   "name": "Classic"
+  },
+  {
+   "id": "scenery-classiccaves",
+   "name": "Classic Caves"
+  },
+  {
+   "id": "scenery-classicmeteor",
+   "name": "Classic Meteor"
+  },
+  {
+   "id": "scenery-classicwar",
+   "name": "Classic War"
+  },
+  {
+   "id": "scenery-cosmiccurseportalpanic",
+   "name": "Cosmic Curse"
+  },
+  {
+   "id": "scenery-crystalcaverns",
+   "name": "Crystal Caverns"
+  },
+  {
+   "id": "scenery-cyberclash",
+   "name": "Cyber Clash"
+  },
+  {
+   "id": "scenery-darkages",
+   "name": "Dark Ages"
+  },
+  {
+   "id": "scenery-darkdays",
+   "name": "Dark Days"
+  },
+  {
+   "id": "scenery-desertnights",
+   "name": "Desert Nights"
+  },
+  {
+   "id": "scenery-dragonpalace",
+   "name": "Dragon Palace"
+  },
+  {
+   "id": "scenery-egypt",
+   "name": "Egypt"
+  },
+  {
+   "id": "scenery-epicjungle",
+   "name": "Epic Jungle"
+  },
+  {
+   "id": "scenery-epicmagic",
+   "name": "Epic Magic"
+  },
+  {
+   "id": "scenery-epicwinter",
+   "name": "Epic Winter"
+  },
+  {
+   "id": "scenery-fireice",
+   "name": "Fire and Ice"
+  },
+  {
+   "id": "scenery-frostage",
+   "name": "Frost Age"
+  },
+  {
+   "id": "scenery-future",
+   "name": "Future"
+  },
+  {
+   "id": "scenery-ghost",
+   "name": "Ghost"
+  },
+  {
+   "id": "scenery-gingerbread",
+   "name": "Gingerbread"
+  },
+  {
+   "id": "scenery-goblincaves",
+   "name": "Goblin Caves"
+  },
+  {
+   "id": "scenery-hogmountain",
+   "name": "Hog Mountain"
+  },
+  {
+   "id": "scenery-inferno",
+   "name": "Inferno"
+  },
+  {
+   "id": "scenery-japan",
+   "name": "Japan"
+  },
+  {
+   "id": "scenery-jolly",
+   "name": "Jolly"
+  },
+  {
+   "id": "scenery-jungle",
+   "name": "Jungle"
+  },
+  {
+   "id": "scenery-justice",
+   "name": "Justice"
+  },
+  {
+   "id": "scenery-lny2025",
+   "name": "Lunar New Year 2025"
+  },
+  {
+   "id": "scenery-lny2026",
+   "name": "Lunar New Year 2026"
+  },
+  {
+   "id": "scenery-magic",
+   "name": "Magic"
+  },
+  {
+   "id": "scenery-magictheatre",
+   "name": "Magic Theatre"
+  },
+  {
+   "id": "scenery-painter",
+   "name": "Painter"
+  },
+  {
+   "id": "scenery-pirate",
+   "name": "Pirate"
+  },
+  {
+   "id": "scenery-pixel",
+   "name": "Pixel"
+  },
+  {
+   "id": "scenery-primal",
+   "name": "Primal"
+  },
+  {
+   "id": "scenery-pumpkingraveyard",
+   "name": "Pumpkin Graveyard"
+  },
+  {
+   "id": "scenery-royale",
+   "name": "Royale"
+  },
+  {
+   "id": "scenery-ruinedkingdomwar",
+   "name": "Ruined Kingdom War"
+  },
+  {
+   "id": "scenery-shadow",
+   "name": "Shadow"
+  },
+  {
+   "id": "scenery-skeletonkingdom",
+   "name": "Skeleton Kingdom"
+  },
+  {
+   "id": "scenery-snowday",
+   "name": "Snow Day"
+  },
+  {
+   "id": "scenery-soundofclash",
+   "name": "Sound of Clash"
+  },
+  {
+   "id": "scenery-space",
+   "name": "Space"
+  },
+  {
+   "id": "scenery-spooky",
+   "name": "Spooky"
+  },
+  {
+   "id": "scenery-summer",
+   "name": "Summer"
+  },
+  {
+   "id": "scenery-tarnishedtitanswar",
+   "name": "Tarnished Titans War"
+  },
+  {
+   "id": "scenery-theawesomequest",
+   "name": "The Awesome Quest"
+  },
+  {
+   "id": "scenery-tigermountain",
+   "name": "Tiger Mountain"
+  },
+  {
+   "id": "scenery-wararena",
+   "name": "War Arena"
+  },
+  {
+   "id": "scenery-warmachine",
+   "name": "War Machine"
+  },
+  {
+   "id": "scenery-wastelands",
+   "name": "Wastelands"
+  },
+  {
+   "id": "scenery-wildwest",
+   "name": "Wild West"
+  },
+  {
+   "id": "scenery-winter",
+   "name": "Winter"
+  },
+  {
+   "id": "scenery-winterhunt",
+   "name": "Winter Hunt"
+  },
+  {
+   "id": "scenery-wwe2026",
+   "name": "WWE 2026"
+  },
+  {
+   "id": "scenery-wwemoneyinthebank",
+   "name": "WWE Money in the Bank"
+  }
+ ],
+ "pets": [
+  {
+   "id": "pet-angry_jelly",
+   "name": "Angry Jelly"
+  },
+  {
+   "id": "pet-diggy",
+   "name": "Diggy"
+  },
+  {
+   "id": "pet-electro_owl",
+   "name": "Electro Owl"
+  },
+  {
+   "id": "pet-frosty",
+   "name": "Frosty"
+  },
+  {
+   "id": "pet-greedy_raven",
+   "name": "Greedy Raven"
+  },
+  {
+   "id": "pet-lassi",
+   "name": "LASSI"
+  },
+  {
+   "id": "pet-mighty_yak",
+   "name": "Mighty Yak"
+  },
+  {
+   "id": "pet-phoenix",
+   "name": "Phoenix"
+  },
+  {
+   "id": "pet-poison_lizard",
+   "name": "Poison Lizard"
+  },
+  {
+   "id": "pet-sneezy",
+   "name": "Sneezy"
+  },
+  {
+   "id": "pet-spirit_fox",
+   "name": "Spirit Fox"
+  },
+  {
+   "id": "pet-unicorn",
+   "name": "Unicorn"
+  }
+ ],
+ "sieges": [
+  {
+   "id": "siege-battle_blimp",
+   "name": "Battle Blimp"
+  },
+  {
+   "id": "siege-battle_drill",
+   "name": "Battle Drill"
+  },
+  {
+   "id": "siege-flame_flinger",
+   "name": "Flame Flinger"
+  },
+  {
+   "id": "siege-log_launcher",
+   "name": "Log Launcher"
+  },
+  {
+   "id": "siege-siege_barracks",
+   "name": "Siege Barracks"
+  },
+  {
+   "id": "siege-sky_wagon",
+   "name": "Sky Wagon"
+  },
+  {
+   "id": "siege-stone_slammer",
+   "name": "Stone Slammer"
+  },
+  {
+   "id": "siege-troop_launcher",
+   "name": "Troop Launcher"
+  },
+  {
+   "id": "siege-wall_wrecker",
+   "name": "Wall Wrecker"
+  }
+ ],
+ "spells": [
+  {
+   "id": "spell-clone",
+   "name": "Clone"
+  },
+  {
+   "id": "spell-freeze",
+   "name": "Freeze"
+  },
+  {
+   "id": "spell-heal",
+   "name": "Heal"
+  },
+  {
+   "id": "spell-heroic_spell",
+   "name": "Heroic Spell"
+  },
+  {
+   "id": "spell-invisibility",
+   "name": "Invisibility"
+  },
+  {
+   "id": "spell-jump",
+   "name": "Jump"
+  },
+  {
+   "id": "spell-lightning",
+   "name": "Lightning"
+  },
+  {
+   "id": "spell-rage",
+   "name": "Rage"
+  },
+  {
+   "id": "spell-recall",
+   "name": "Recall"
+  },
+  {
+   "id": "spell-revive",
+   "name": "Revive"
+  },
+  {
+   "id": "spell-totem",
+   "name": "Totem"
+  },
+  {
+   "id": "darkspell-bat",
+   "name": "Bat"
+  },
+  {
+   "id": "darkspell-earthquake",
+   "name": "Earthquake"
+  },
+  {
+   "id": "darkspell-haste",
+   "name": "Haste"
+  },
+  {
+   "id": "darkspell-ice_block",
+   "name": "Ice Block"
+  },
+  {
+   "id": "darkspell-overgrowth",
+   "name": "Overgrowth"
+  },
+  {
+   "id": "darkspell-poison",
+   "name": "Poison"
+  },
+  {
+   "id": "darkspell-skeleton",
+   "name": "Skeleton"
+  }
+ ],
+ "troops": [
+  {
+   "id": "elixir-archer",
+   "name": "Archer"
+  },
+  {
+   "id": "elixir-baby_dragon",
+   "name": "Baby Dragon"
+  },
+  {
+   "id": "elixir-balloon",
+   "name": "Balloon"
+  },
+  {
+   "id": "elixir-barbarian",
+   "name": "Barbarian"
+  },
+  {
+   "id": "elixir-dragon",
+   "name": "Dragon"
+  },
+  {
+   "id": "elixir-dragon_rider",
+   "name": "Dragon Rider"
+  },
+  {
+   "id": "elixir-electro_dragon",
+   "name": "Electro Dragon"
+  },
+  {
+   "id": "elixir-electro_titan",
+   "name": "Electro Titan"
+  },
+  {
+   "id": "elixir-giant",
+   "name": "Giant"
+  },
+  {
+   "id": "elixir-goblin",
+   "name": "Goblin"
+  },
+  {
+   "id": "elixir-healer",
+   "name": "Healer"
+  },
+  {
+   "id": "elixir-meteor_golem",
+   "name": "Meteor Golem"
+  },
+  {
+   "id": "elixir-miner",
+   "name": "Miner"
+  },
+  {
+   "id": "elixir-pekka",
+   "name": "PEKKA"
+  },
+  {
+   "id": "elixir-root_rider",
+   "name": "Root Rider"
+  },
+  {
+   "id": "elixir-thrower",
+   "name": "Thrower"
+  },
+  {
+   "id": "elixir-wall_breaker",
+   "name": "Wall Breaker"
+  },
+  {
+   "id": "elixir-wizard",
+   "name": "Wizard"
+  },
+  {
+   "id": "elixir-yeti",
+   "name": "Yeti"
+  }
+ ],
+ "darkTroops": [
+  {
+   "id": "dark-apprentice_warden",
+   "name": "Apprentice Warden"
+  },
+  {
+   "id": "dark-bowler",
+   "name": "Bowler"
+  },
+  {
+   "id": "dark-druid",
+   "name": "Druid"
+  },
+  {
+   "id": "dark-furnace",
+   "name": "Furnace"
+  },
+  {
+   "id": "dark-golem",
+   "name": "Golem"
+  },
+  {
+   "id": "dark-headhunter",
+   "name": "Headhunter"
+  },
+  {
+   "id": "dark-hog_rider",
+   "name": "Hog Rider"
+  },
+  {
+   "id": "dark-ice_golem",
+   "name": "Ice Golem"
+  },
+  {
+   "id": "dark-lava_hound",
+   "name": "Lava Hound"
+  },
+  {
+   "id": "dark-minion",
+   "name": "Minion"
+  },
+  {
+   "id": "dark-ruin_witch",
+   "name": "Ruin Witch"
+  },
+  {
+   "id": "dark-valkyrie",
+   "name": "Valkyrie"
+  },
+  {
+   "id": "dark-witch",
+   "name": "Witch"
+  }
+ ],
+ "superTroops": [
+  {
+   "id": "super-ice_hound",
+   "name": "Ice Hound"
+  },
+  {
+   "id": "super-inferno_dragon",
+   "name": "Inferno Dragon"
+  },
+  {
+   "id": "super-rocket_balloon",
+   "name": "Rocket Balloon"
+  },
+  {
+   "id": "super-sneaky_goblin",
+   "name": "Sneaky Goblin"
+  },
+  {
+   "id": "super-super_archer",
+   "name": "Super Archer"
+  },
+  {
+   "id": "super-super_barbarian",
+   "name": "Super Barbarian"
+  },
+  {
+   "id": "super-super_bowler",
+   "name": "Super Bowler"
+  },
+  {
+   "id": "super-super_dragon",
+   "name": "Super Dragon"
+  },
+  {
+   "id": "super-super_giant",
+   "name": "Super Giant"
+  },
+  {
+   "id": "super-super_hog_rider",
+   "name": "Super Hog Rider"
+  },
+  {
+   "id": "super-super_miner",
+   "name": "Super Miner"
+  },
+  {
+   "id": "super-super_minion",
+   "name": "Super Minion"
+  },
+  {
+   "id": "super-super_valkyrie",
+   "name": "Super Valkyrie"
+  },
+  {
+   "id": "super-super_wall_breaker",
+   "name": "Super Wall Breaker"
+  },
+  {
+   "id": "super-super_witch",
+   "name": "Super Witch"
+  },
+  {
+   "id": "super-super_wizard",
+   "name": "Super Wizard"
+  }
+ ],
+ "builderTroops": [
+  {
+   "id": "builder-baby_dragon",
+   "name": "Baby Dragon"
+  },
+  {
+   "id": "builder-beta_minion",
+   "name": "Beta Minion"
+  },
+  {
+   "id": "builder-bomber",
+   "name": "Bomber"
+  },
+  {
+   "id": "builder-boxer_giant",
+   "name": "Boxer Giant"
+  },
+  {
+   "id": "builder-cannon_cart",
+   "name": "Cannon Cart"
+  },
+  {
+   "id": "builder-drop_ship",
+   "name": "Drop Ship"
+  },
+  {
+   "id": "builder-electrofire_wizard",
+   "name": "Electrofire Wizard"
+  },
+  {
+   "id": "builder-hog_glider",
+   "name": "Hog Glider"
+  },
+  {
+   "id": "builder-night_witch",
+   "name": "Night Witch"
+  },
+  {
+   "id": "builder-power_pekka",
+   "name": "Power PEKKA"
+  },
+  {
+   "id": "builder-raged_barbarian",
+   "name": "Raged Barbarian"
+  },
+  {
+   "id": "builder-sneaky_archer",
+   "name": "Sneaky Archer"
+  }
+ ],
+ "capitalTroops": [
+  {
+   "id": "capital-battle_ram",
+   "name": "Battle Ram"
+  },
+  {
+   "id": "capital-flying_fortress",
+   "name": "Flying Fortress"
+  },
+  {
+   "id": "capital-hog_raiders",
+   "name": "Hog Raiders"
+  },
+  {
+   "id": "capital-inferno_dragon",
+   "name": "Inferno Dragon"
+  },
+  {
+   "id": "capital-mega_sparky",
+   "name": "Mega Sparky"
+  },
+  {
+   "id": "capital-minion_horde",
+   "name": "Minion Horde"
+  },
+  {
+   "id": "capital-mountain_golem",
+   "name": "Mountain Golem"
+  },
+  {
+   "id": "capital-raid_cart",
+   "name": "Raid Cart"
+  },
+  {
+   "id": "capital-rocket_balloons",
+   "name": "Rocket Balloons"
+  },
+  {
+   "id": "capital-skeleton_barrels",
+   "name": "Skeleton Barrels"
+  },
+  {
+   "id": "capital-sneaky_archers",
+   "name": "Sneaky Archers"
+  },
+  {
+   "id": "capital-spear_goblin",
+   "name": "Spear Goblin"
+  },
+  {
+   "id": "capital-super_barbarian",
+   "name": "Super Barbarian"
+  },
+  {
+   "id": "capital-super_dragon",
+   "name": "Super Dragon"
+  },
+  {
+   "id": "capital-super_giant",
+   "name": "Super Giant"
+  },
+  {
+   "id": "capital-super_miner",
+   "name": "Super Miner"
+  },
+  {
+   "id": "capital-super_pekka",
+   "name": "Super PEKKA"
+  },
+  {
+   "id": "capital-super_wizard",
+   "name": "Super Wizard"
+  }
+ ],
+ "capitalSpells": [
+  {
+   "id": "capitalspell-endless_haste",
+   "name": "Endless Haste"
+  },
+  {
+   "id": "capitalspell-frost",
+   "name": "Frost"
+  },
+  {
+   "id": "capitalspell-graveyard",
+   "name": "Graveyard"
+  },
+  {
+   "id": "capitalspell-heal",
+   "name": "Heal"
+  },
+  {
+   "id": "capitalspell-jump",
+   "name": "Jump"
+  },
+  {
+   "id": "capitalspell-lightning",
+   "name": "Lightning"
+  },
+  {
+   "id": "capitalspell-rage",
+   "name": "Rage"
+  }
+ ],
+ "builderHalls": [
+  {
+   "id": "bh-bh01",
+   "name": "Builder Hall 1"
+  },
+  {
+   "id": "bh-bh02",
+   "name": "Builder Hall 2"
+  },
+  {
+   "id": "bh-bh03",
+   "name": "Builder Hall 3"
+  },
+  {
+   "id": "bh-bh04",
+   "name": "Builder Hall 4"
+  },
+  {
+   "id": "bh-bh05",
+   "name": "Builder Hall 5"
+  },
+  {
+   "id": "bh-bh06",
+   "name": "Builder Hall 6"
+  },
+  {
+   "id": "bh-bh07",
+   "name": "Builder Hall 7"
+  },
+  {
+   "id": "bh-bh08",
+   "name": "Builder Hall 8"
+  },
+  {
+   "id": "bh-bh09",
+   "name": "Builder Hall 9"
+  },
+  {
+   "id": "bh-bh10",
+   "name": "Builder Hall 10"
+  }
+ ]
+}

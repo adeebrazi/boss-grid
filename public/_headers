@@ -1,0 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-HfDUXIQXfMf6SMBMlMIUIACigT0UewXru4KUIKIKaFg=' 'sha256-UngNhgpzE7eNusoQQDnorlOjj+15HXFF6TTwzxrjmVU=' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://sdk.cashfree.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://res.cloudinary.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://challenges.cloudflare.com https://*.cashfree.com https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://*.cashfree.com; frame-ancestors 'none'; upgrade-insecure-requests
