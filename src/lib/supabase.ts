@@ -140,36 +140,66 @@ export function mayBeSignedIn() {
   }
 }
 
-export function useAuth(): Auth {
-  const [auth, setAuth] = useState<Auth>({ loading: firebaseEnabled, user: null, role: 'visitor' });
-  useEffect(() => {
-    if (!firebaseEnabled) {
-      setAuth({ loading: false, user: null, role: 'visitor' });
+// Shared auth store: runs ONE Firebase listener and ONE /api/v1/auth/me call per session across all components.
+// Eliminates redundant "Checking your session..." delays on /sell, /chat, /orders, /buyers, /settings, and /admin.
+let authState: Auth = { loading: firebaseEnabled, user: null, role: 'visitor' };
+const authListeners = new Set<(next: Auth) => void>();
+let authStarted = false;
+let authSeq = 0;
+let lastResolvedUid: string | null = null;
+
+function setAuthState(next: Auth) {
+  authState = next;
+  for (const listener of authListeners) listener(next);
+}
+
+function startAuthOnce() {
+  if (authStarted) return;
+  authStarted = true;
+  if (!firebaseEnabled) {
+    setAuthState({ loading: false, user: null, role: 'visitor' });
+    return;
+  }
+  onFirebaseUser(async (fbUser) => {
+    const run = ++authSeq;
+    if (!fbUser) {
+      lastResolvedUid = null;
+      setAuthState({ loading: false, user: null, role: 'visitor' });
       return;
     }
-    let live = true;
-    let seq = 0;
-    const stop = onFirebaseUser(async (fbUser) => {
-      const run = ++seq;
-      if (!fbUser) {
-        if (live) setAuth({ loading: false, user: null, role: 'visitor' });
+    // Skip redundant /api/v1/auth/me calls on silent background token refreshes for the same user.
+    if (lastResolvedUid === fbUser.uid && !authState.loading && authState.user) return;
+    try {
+      const token = await fbUser.getIdToken();
+      const res = await fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (run !== authSeq) return;
+      if (res.ok) {
+        const me = (await res.json()) as { id: string; email: string; name: string; role: Role };
+        lastResolvedUid = fbUser.uid;
+        setAuthState({
+          loading: false,
+          user: { id: me.id, email: me.email || fbUser.email || '', name: me.name || fbUser.displayName || '' },
+          role: me.role ?? 'member',
+        });
         return;
       }
-      try {
-        const token = await fbUser.getIdToken();
-        const res = await fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-        if (!live || run !== seq) return;
-        if (res.ok) {
-          const me = (await res.json()) as { id: string; email: string; name: string; role: Role };
-          setAuth({ loading: false, user: { id: me.id, email: me.email || fbUser.email || '', name: me.name || fbUser.displayName || '' }, role: me.role ?? 'member' });
-          return;
-        }
-      } catch {
-        // temporary network issue
-      }
-      if (live && run === seq) setAuth({ loading: false, user: { id: fbUser.uid, email: fbUser.email ?? '', name: fbUser.displayName ?? '' }, role: 'member' });
-    });
-    return () => { live = false; stop(); };
+    } catch {
+      // temporary network issue
+    }
+    if (run === authSeq) {
+      lastResolvedUid = fbUser.uid;
+      setAuthState({ loading: false, user: { id: fbUser.uid, email: fbUser.email ?? '', name: fbUser.displayName ?? '' }, role: 'member' });
+    }
+  });
+}
+
+export function useAuth(): Auth {
+  const [auth, setAuth] = useState<Auth>(() => (firebaseEnabled ? authState : { loading: false, user: null, role: 'visitor' }));
+  useEffect(() => {
+    startAuthOnce();
+    setAuth(authState);
+    authListeners.add(setAuth);
+    return () => { authListeners.delete(setAuth); };
   }, []);
   return auth;
 }

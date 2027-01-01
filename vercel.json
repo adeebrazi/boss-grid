@@ -1,5 +1,10 @@
 {
+  "regions": ["bom1"],
   "rewrites": [
+    {
+      "source": "/__/auth/(.*)",
+      "destination": "https://boss-grid-42dbc.firebaseapp.com/__/auth/$1"
+    },
     {
       "source": "/api/(.*)",
       "destination": "/api/index.mjs"
