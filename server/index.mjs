@@ -74,7 +74,15 @@ function setSecurityHeaders(res) {
 function applyCors(req, res) {
   const origin = req.headers.origin;
   if (!origin) return true;
-  if (!config.corsOrigins.includes(origin)) return false;
+  // Allow exact same-origin requests (e.g., https://<project>.vercel.app or https://market.bossgrid.in)
+  let sameOrigin = false;
+  try {
+    const reqHost = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim();
+    sameOrigin = Boolean(reqHost) && new URL(origin).host === reqHost;
+  } catch {
+    sameOrigin = false;
+  }
+  if (!sameOrigin && !config.corsOrigins.includes(origin)) return false;
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
