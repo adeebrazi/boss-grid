@@ -13,13 +13,13 @@ it('asks a visitor to sign in straight away, so the page does not jump once the 
   expect(screen.getByRole('link', { name: 'Sign in to see the price' })).toBeTruthy();
 });
 
-it('waits for the check when this device has a sign-in, or is just coming back from Google', () => {
-  localStorage.setItem('sb-test-auth-token', '{}');
+it('waits for the check when this device has a Firebase sign-in stored, and does not stall on unrelated ?code= params', () => {
+  localStorage.setItem('firebase:authUser:test', '{}');
   show();
   expect(screen.getByText('…')).toBeTruthy();
   cleanup();
   localStorage.clear();
   window.history.replaceState(null, '', '/?code=abc');
   show();
-  expect(screen.getByText('…')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Sign in to see the price' })).toBeTruthy();
 });

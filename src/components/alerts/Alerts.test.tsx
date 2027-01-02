@@ -25,9 +25,21 @@ vi.mock('../../lib/supabase', async (original) => {
   return { ...(await original<typeof import('../../lib/supabase')>()), useAuth: () => session.auth, supabase: { rpc, from } };
 });
 
-afterEach(() => { cleanup(); rpc.mockClear(); localStorage.clear(); db.alerts = []; db.removed = []; session.auth = { loading: false, user: null, role: 'visitor' }; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); rpc.mockClear(); localStorage.clear(); db.alerts = []; db.removed = []; session.auth = { loading: false, user: null, role: 'visitor' }; });
 
-const open = (path = '/alerts') => render(<MemoryRouter initialEntries={[path]}><Alerts /><SaveKeptAlert /></MemoryRouter>);
+const open = (path = '/alerts') => {
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.startsWith('/api/v1/catalogue')) {
+      return Response.json({
+        profiles: [account('Fits', 18, 9000), account('TooLow', 16, 900), account('TooDear', 18, 11000), account('NoPrice', 19, null)],
+        waiting: {},
+      });
+    }
+    return Response.json({}, { status: 404 });
+  });
+  return render(<MemoryRouter initialEntries={[path]}><Alerts /><SaveKeptAlert /></MemoryRouter>);
+};
 const choose = (hall: string, budget: string) => {
   fireEvent.change(screen.getByLabelText('Town Hall'), { target: { value: hall } });
   fireEvent.change(screen.getByLabelText('Budget'), { target: { value: budget } });

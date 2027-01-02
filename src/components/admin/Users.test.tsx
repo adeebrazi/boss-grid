@@ -9,7 +9,7 @@ vi.mock('../../lib/catalogue', () => ({ useSellers: () => ({ data: [{ code: 'SAA
 const users = [
   { id: 'o', name: 'Owner', email: 'o@x.test', role: 'admin', seller_code: 'SOOOOOO' },
   { id: 'a', name: 'Ada', email: 'a@x.test', role: 'admin', seller_code: 'SBBBBBB' },
-  { id: 's', name: 'Sam', email: 's@x.test', role: 'buyer', seller_code: 'SAAAAAA' },
+  { id: 's', name: 'Sam', email: 's@x.test', role: 'seller', seller_code: 'SAAAAAA' },
   { id: 'b', name: 'Bea', email: 'b@x.test', role: 'buyer', seller_code: 'SCCCCCC' },
 ];
 const listings = [{ id: 1, seller_id: 's', status: 'listing_approved', items: [], photos: [] }] as unknown as Listing[];
@@ -20,6 +20,7 @@ describe('user directory', () => {
     expect(screen.getByRole('button', { name: 'super admins (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'admins (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'buyers (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'members (0)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'traders (0)' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /officers/ })).toBeNull();
     expect(screen.queryByText('+91 90000 00000')).toBeNull();

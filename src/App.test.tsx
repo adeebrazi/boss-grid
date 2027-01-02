@@ -36,13 +36,27 @@ vi.mock('./lib/supabase', async (original) => {
   };
 });
 
+function stubApiFetch() {
+  const profiles = [profile('Alpha', 16, ['a.png']), profile('Bravo', 15, ['b.png', 'b2.png']), profile('Hidden', 16, [])];
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.startsWith('/api/v1/catalogue')) return Response.json({ profiles, waiting: { 13: 2 } });
+    if (url.startsWith('/api/v1/clans')) return Response.json({ listedClans, teamClans: [] });
+    if (url.startsWith('/api/v1/sellers')) return Response.json([]);
+    if (url.startsWith('/api/v1/admin/gate/status')) return Response.json({ unlocked: true });
+    return Response.json({}, { status: 404 });
+  });
+}
+
 function visit(path: string) {
+  stubApiFetch();
   window.history.pushState({}, '', path);
   return render(<App />);
 }
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   session.auth = { loading: false, user: null, role: 'visitor' };
   localStorage.clear();
   listedClans.length = 0;
@@ -128,7 +142,7 @@ describe('catalogue', () => {
     cleanup();
     session.auth = { loading: false, user: { id: 'u', email: 'u@example.test', name: 'U' }, role: 'buyer' };
     visit('/admin');
-    expect(await screen.findByText('This page is for staff only.')).toBeTruthy();
+    expect(await screen.findByText('Management access required')).toBeTruthy();
   });
 
   it('saves a listing to the wishlist with the heart and lists it there, with a count in the top bar', async () => {
@@ -164,11 +178,13 @@ describe('catalogue', () => {
   });
 
   it('asks signed-out visitors to sign in before chatting, ordering or administering', async () => {
-    for (const path of ['/chat', '/chat/4839201', '/orders', '/settings', '/admin', '/admin/chats/4839201']) {
+    for (const path of ['/chat', '/chat/4839201', '/orders', '/settings']) {
       visit(path);
       expect(await screen.findByText('Sign in to continue')).toBeTruthy();
       cleanup();
     }
+    visit('/admin');
+    expect(await screen.findByText('Management Portal')).toBeTruthy();
   });
 
   it('explains selling to visitors, with every way to sign in, and never to someone whose session is still being checked', async () => {
@@ -176,7 +192,7 @@ describe('catalogue', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Sell your Clash of Clans account' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy();
     cleanup();
-    localStorage.setItem('sb-test-auth-token', '{}'); // a sign-in is stored on this device
+    localStorage.setItem('firebase:authUser:test', '{}'); // a sign-in is stored on this device
     session.auth = { loading: true, user: null, role: 'visitor' };
     visit('/sell');
     expect(screen.getByText('Checking your session…')).toBeTruthy();
@@ -203,6 +219,7 @@ describe('catalogue', () => {
   });
 
   it('draws an account at once when it was loaded before the app started, instead of grey boxes', async () => {
+    stubApiFetch();
     await preload('/accounts/Alpha');
     visit('/accounts/Alpha');
     expect(screen.getByRole('heading', { level: 1, name: 'TH16 account Alpha' })).toBeTruthy(); // the first draw: nothing is awaited
@@ -236,7 +253,7 @@ describe('signing in', () => {
     expect(await screen.findByText('Profile and settings')).toBeTruthy();
     expect(screen.getByText('Super admin')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Profile' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /^Admin panel/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Admin panel/ })).toBeNull(); // staff portal lives at /admin, separate from buyer settings
     expect(screen.getByRole('button', { name: 'Change password' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
     session.auth = { loading: false, user: null, role: 'visitor' };
@@ -246,7 +263,7 @@ describe('signing in', () => {
   it('goes on to the chat someone came for once they have signed in, and to the home page from anywhere else', async () => {
     const user = { id: 'u', email: 'u@example.test', name: 'U' };
     const press = (name: RegExp | string) => fireEvent.click(within(screen.getByRole('main')).getByRole('link', { name }));
-    for (const [path, lands] of [['/chat/4839201', '/chat/4839201'], ['/chat?team=1', '/chat/team'], ['/orders', '/'], ['/admin/chats', '/']]) {
+    for (const [path, lands] of [['/chat/4839201', '/chat/4839201'], ['/chat?team=1', '/chat/team'], ['/orders', '/']]) {
       const view = visit(path);
       fireEvent.click(await screen.findByRole('button', { name: 'Sign in with Google' }));
       expect(google, path).toHaveBeenLastCalledWith(lands);

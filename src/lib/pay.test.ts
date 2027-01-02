@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkPayment, payWays, payWith } from './pay';
 
-vi.mock('./supabase', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } } }));
+vi.mock('./firebase', () => ({ firebaseGetIdToken: async () => 'tok' }));
 
 let calls: { url: string; body: unknown; auth: string | undefined }[] = [];
 let opened: object[] = [];

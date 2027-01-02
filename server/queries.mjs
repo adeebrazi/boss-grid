@@ -78,6 +78,17 @@ const mapOrder = (o) => ({
   rzp_payment_id: o.rzpPaymentId ?? null,
   payout_ref: o.payoutRef ?? null,
   paid_out_at: iso(o.paidOutAt),
+  mediator_id: o.mediatorId ?? null,
+  mediator_name: o.mediatorName ?? null,
+  payment_reviewed_by: o.paymentReviewedBy ?? null,
+  payment_reviewed_at: iso(o.paymentReviewedAt),
+  delivery_confirmed_by: o.deliveryConfirmedBy ?? null,
+  delivery_confirmed_at: iso(o.deliveryConfirmedAt),
+  settlement_reviewed_by: o.settlementReviewedBy ?? null,
+  settlement_reviewed_at: iso(o.settlementReviewedAt),
+  closed_by: o.closedBy ?? null,
+  closed_at: iso(o.closedAt),
+  history: Array.isArray(o.history) ? o.history.map((h) => ({ ...h, at: iso(h.at) })) : [],
 });
 
 const mapConversation = (c) => ({
@@ -92,6 +103,8 @@ const mapConversation = (c) => ({
   updated_at: iso(c.updatedAt),
   closed_at: iso(c.closedAt),
   team_invited: Boolean(c.teamInvited),
+  mediator_id: c.mediatorId ?? null,
+  mediator_name: c.mediatorName ?? null,
 });
 
 const mapMessage = (m) => ({
@@ -105,6 +118,8 @@ const mapMessage = (m) => ({
   offer_status: m.offerStatus ?? null,
   image: m.image ?? null,
   pay_via: m.payVia ?? null,
+  pay_option_id: m.payOptionId ?? null,
+  pay_option_label: m.payOptionLabel ?? null,
   pay_orders: m.payOrders ?? null,
 });
 

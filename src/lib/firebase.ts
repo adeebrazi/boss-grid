@@ -55,14 +55,16 @@ async function loadFirebase() {
       ])) as [FbAppModule, FbAuthModule];
       const app = appMod.getApps().length > 0 ? appMod.getApp() : appMod.initializeApp(firebaseConfig);
       const auth = authMod.getAuth(app);
-      await authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(() => {});
+      await authMod.setPersistence(auth, authMod.browserLocalPersistence).catch((err) => {
+        if (import.meta.env.DEV) console.warn('Auth persistence unavailable:', (err as { code?: string })?.code ?? 'unknown');
+      });
       return { authMod, auth };
     })();
   }
   return sdkPromise;
 }
 
-function friendlyError(err: unknown): string {
+export function friendlyAuthError(err: unknown): string {
   const code = (err as { code?: string })?.code ?? '';
   switch (code) {
     case 'auth/invalid-credential':
@@ -71,20 +73,34 @@ function friendlyError(err: unknown): string {
       return 'Wrong email or password.';
     case 'auth/email-already-in-use':
       return 'That email is already registered. Log in instead or use Google Sign-In.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
     case 'auth/weak-password':
       return 'Use a stronger password (at least 8 characters).';
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed.';
+      return 'Google sign-in popup was closed before completing sign-in.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.';
+    case 'auth/cancelled-popup-request':
+      return 'Another sign-in popup is already open. Close it and try again.';
     case 'auth/unauthorized-domain':
       return 'Add this domain in Firebase Console → Authentication → Settings → Authorized domains.';
+    case 'auth/operation-not-allowed':
+      return 'This sign-in method is not enabled in Firebase Authentication.';
+    case 'auth/web-storage-unsupported':
+      return 'Browser storage is blocked. Enable cookies/storage for this site (or lower Brave Shields for login) and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting sign-in. Check your connection or browser privacy shields and try again.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a minute and try again.';
     default:
       return String((err as { message?: string })?.message ?? 'Authentication failed.');
   }
 }
+
+const friendlyError = friendlyAuthError;
 
 export async function firebaseGetIdToken(): Promise<string | null> {
   if (!firebaseEnabled) return null;

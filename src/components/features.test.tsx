@@ -53,7 +53,14 @@ describe('screenshots', () => {
 });
 
 describe('editing a listing', () => {
-  const editing = { id: 7, photos: [{ id: 1, category: 'Heroes', url: '/img/one.jpg' }] };
+  const editing = {
+    id: 7,
+    photos: [
+      { id: 1, category: 'Heroes', url: '/img/one.jpg' },
+      { id: 2, category: 'Profile', url: '/img/two.jpg' },
+      { id: 3, category: 'Home Village', url: '/img/three.jpg' },
+    ],
+  };
   const start = { ...EMPTY_DRAFT, town_hall: 16, xp: '200', items: ['barbarian_king'], expected_price: '10' };
 
   it('opens any step, shows the photos it keeps, and saves from there without a name', async () => {
@@ -64,6 +71,32 @@ describe('editing a listing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await vi.waitFor(() => expect(close).toHaveBeenCalledWith(true));
     expect(rpc).toHaveBeenCalledTimes(1); // the listing only: no photo is removed or re-sent
+    expect(rpc).toHaveBeenCalledWith('save_listing', expect.objectContaining({ p_id: 7 }));
+  });
+
+  it('rejects 0 images on both new and edited listings', () => {
+    render(<ListingWizard userId="u" start={start} editing={{ id: 7, photos: [] }} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Price & send/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(rpc).not.toHaveBeenCalled();
+    expect(screen.getByText(/1 to 8 screenshots, max 4 MB each \(0\/8 added\)/)).toBeTruthy();
+    cleanup();
+    render(<ListingWizard userId="u" start={start} editing={null} onClose={() => {}} />);
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/1 to 8 screenshots, max 4 MB each \(0\/8 added\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/1 to 8 screenshots, max 4 MB each \(0\/8 added\)/)).toBeTruthy();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('accepts 1 image on an edited listing', async () => {
+    const close = vi.fn();
+    render(<ListingWizard userId="u" start={start} editing={{ id: 7, photos: [{ id: 1, category: 'Heroes', url: '/img/one.jpg' }] }} onClose={close} />);
+    fireEvent.click(screen.getByRole('button', { name: /Photos/ }));
+    expect(screen.getByText(/1 to 8 screenshots, max 4 MB each \(1\/8 added\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await vi.waitFor(() => expect(close).toHaveBeenCalledWith(true));
+    expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith('save_listing', expect.objectContaining({ p_id: 7 }));
   });
 
@@ -125,19 +158,23 @@ describe('admin dashboard', () => {
   it('opens what a card counts', () => {
     render(<MemoryRouter initialEntries={['/admin']}><Routes><Route path="/admin/:tab?/:id?" element={<Admin userId="u" role="admin" />} /></Routes></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /Listings to check/ }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Listings' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^to check/ }).className).toContain('btn-primary');
-    fireEvent.click(screen.getByRole('link', { name: 'overview' }));
-    fireEvent.click(screen.getByRole('button', { name: /Unread chat/ }));
-    expect(screen.getByRole('button', { name: 'unread' }).className).toContain('on');
   });
 
-  it('gives every tab its own address, and opens the overview for an unknown one', () => {
-    for (const [path, tab] of [['/admin/users', 'users'], ['/admin/audit', 'audit'], ['/admin', 'overview'], ['/admin/nonsense', 'overview']]) {
+  it('keeps overview, approvals, and users inside Directory and falls back to overview for removed/unknown tabs', () => {
+    for (const [path, tab] of [['/admin/users', 'users'], ['/admin/approvals', 'approvals'], ['/admin/audit', 'overview'], ['/admin', 'overview'], ['/admin/nonsense', 'overview']]) {
       render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/admin/:tab?/:id?" element={<Admin userId="u" role="admin" />} /></Routes></MemoryRouter>);
       expect(screen.getAllByRole('link').filter((a) => a.getAttribute('aria-current')).map((a) => a.textContent), path).toEqual([tab]);
       cleanup();
     }
-    expect(['chats', 'orders'].map((name) => { render(<MemoryRouter><Admin userId="u" role="admin" /></MemoryRouter>); const at = screen.getByRole('link', { name }).getAttribute('href'); cleanup(); return at; })).toEqual(['/admin/chats', '/admin/orders']);
+    render(<MemoryRouter initialEntries={['/admin/listings']}><Routes><Route path="/admin/:tab?/:id?" element={<Admin userId="u" role="admin" />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: 'Listings' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'overview' })).toBeNull();
+    cleanup();
+    render(<MemoryRouter initialEntries={['/admin/orders']}><Routes><Route path="/admin/:tab?/:id?" element={<Admin userId="u" role="admin" />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: 'Orders' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'overview' })).toBeNull();
   });
 });
 

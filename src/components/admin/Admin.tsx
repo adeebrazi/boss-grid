@@ -11,6 +11,7 @@ import { isOpen } from '../../lib/orders';
 import type { Order } from '../../lib/orders';
 import ListingReview from './ListingReview';
 import type { Listing, Photo } from './ListingReview';
+import PaymentSettings from './PaymentSettings';
 import ReviewPhoto from './ReviewPhoto';
 import Users from './Users';
 import { deletePublic, publishWaiting } from '../../lib/photos';
@@ -209,6 +210,7 @@ export default function Admin({ userId, role }: { userId: string; role: Role }) 
         {isOrdersPage && (
           <>
             <h1 className="mb-4">Orders</h1>
+            {superAdmin && <PaymentSettings />}
             <Orders userId={userId} manage={admin} superAdmin={superAdmin} people={data.users} />
           </>
         )}

@@ -1,6 +1,7 @@
 // Complete allowlisted RPC handlers ported from supabase/schema.sql and 002..054 to MongoDB + Cloudinary.
 // Enforces auth, role, verified-email, rate limits, contact blocking, and AES-256-GCM field encryption.
 import { randomUUID } from 'node:crypto';
+import { sendOrderReceipt } from './email.mjs';
 import {
   auditLog, blockedReason, cleanPhone, decryptOrNull, encryptOrNull, hmacTagHash,
   isAdminRole, isSellerRole, isSuperAdminRole, limitRate, need, newChatNumber, newToken, nextId, normalizeTag, payoutOf,
@@ -623,7 +624,7 @@ export function createRpcHandlers(db, config, cloud) {
     invite_team: async ({ p_id }, p) => {
       const conv = await db.collection('conversations').findOne({ legacyId: Number(p_id) });
       need(Boolean(conv) && (await canReadChat(conv, p)), 'Not allowed.', 403);
-      await db.collection('conversations').updateOne({ legacyId: conv.legacyId }, { $set: { teamInvited: true, flagged: true } });
+      await ensureDealMediator(db, conv.legacyId);
       return null;
     },
 
@@ -655,9 +656,14 @@ export function createRpcHandlers(db, config, cloud) {
         const l = await db.collection('listings').findOne({ legacyId: conv.listingId });
         if (l) {
           const id = await nextId(db, 'orders');
+          const mediator = await ensureDealMediator(db, conv.legacyId);
+          const now = new Date();
           await db.collection('orders').insertOne({
             legacyId: id, listingId: l.legacyId, conversationId: conv.legacyId, buyerId: conv.userId, sellerId: l.sellerId,
-            token: l.token, amount: msg.offerAmount, payout: payoutOf(msg.offerAmount), status: 'agreed', createdAt: new Date(), updatedAt: new Date(),
+            token: l.token, amount: msg.offerAmount, payout: payoutOf(msg.offerAmount), status: 'agreed',
+            mediatorId: mediator?.id ?? null, mediatorName: mediator?.name ?? null,
+            history: [{ id: randomUUID(), status: 'agreed', event: 'Offer accepted & order created', actor: uid, actorLabel: await actorLabelOf(db, uid), at: now, note: mediator ? `Assigned mediator: ${mediator.name}` : null }],
+            createdAt: now, updatedAt: now,
           });
         }
       }
@@ -680,15 +686,129 @@ export function createRpcHandlers(db, config, cloud) {
       need(allowed.includes(p_status), 'Invalid order status.');
       const o = await db.collection('orders').findOne({ legacyId: Number(p_id) });
       need(Boolean(o), 'Order not found.', 404);
+      if (p_status === 'completed' && !isSuperAdminRole(p.role)) {
+        need(Boolean(o.paymentReviewedAt), 'Super admin payment review is required before closing this order.', 403);
+        need(Boolean(o.deliveryConfirmedAt), 'Buyer delivery confirmation is required before closing this order.', 403);
+        need(Boolean(o.settlementReviewedAt), 'Super admin settlement review is required before closing this order.', 403);
+      }
       const prevStatus = o.status;
-      await db.collection('orders').updateOne({ legacyId: o.legacyId }, { $set: { status: p_status, note: p_note ? String(p_note) : o.note, updatedAt: new Date(), ...(p_status === 'payment_received' ? { paidAt: new Date() } : {}) } });
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, adminId);
+      const noteText = p_note ? String(p_note).trim() : null;
+      const historyEntry = {
+        id: randomUUID(),
+        status: p_status,
+        event: p_status === 'completed' ? 'Deal closed' : p_status === 'cancelled' ? 'Order cancelled' : `Status updated to ${p_status}`,
+        actor: adminId,
+        actorLabel,
+        at: now,
+        note: noteText,
+      };
+      await db.collection('orders').updateOne(
+        { legacyId: o.legacyId },
+        {
+          $set: {
+            status: p_status,
+            note: noteText ?? o.note,
+            updatedAt: now,
+            ...(p_status === 'payment_received' ? { paidAt: now } : {}),
+            ...(p_status === 'completed' ? { closedBy: actorLabel, closedAt: now } : {}),
+          },
+          $push: { history: historyEntry },
+        },
+      );
       if (p_status === 'completed') {
         await db.collection('listings').updateOne({ legacyId: o.listingId }, { $set: { status: 'withdrawn', available: false, reviewerNote: `Sold: order #${o.legacyId}` } });
       }
       if (p_status === 'completed' || prevStatus === 'completed') {
         await Promise.all([syncUserRole(o.buyerId), syncUserRole(o.sellerId)]);
       }
+      if (p_status === 'completed' && prevStatus !== 'completed') {
+        try {
+          const [buyer, listing] = await Promise.all([
+            db.collection('profiles').findOne({ legacyId: o.buyerId }, { projection: { email: 1, name: 1 } }),
+            db.collection('listings').findOne({ legacyId: o.listingId }, { projection: { name: 1 } }),
+          ]);
+          if (buyer?.email) {
+            const sent = await sendOrderReceipt({ order: o, buyer, listing }, config);
+            if (sent.ok) {
+              await db.collection('orders').updateOne(
+                { legacyId: o.legacyId },
+                { $set: { receiptSentAt: new Date(), receiptEmailId: sent.id } },
+              );
+            }
+          }
+        } catch (err) {
+          console.error('Receipt email failed:', err?.message ?? err);
+        }
+      }
       await auditLog(db, adminId, 'order.status', o.legacyId, p_status);
+      return null;
+    },
+
+    mark_payment_sent: async ({ p_id, p_note }, p) => {
+      const uid = uidOf(p);
+      const o = await db.collection('orders').findOne({ legacyId: Number(p_id) });
+      need(Boolean(o), 'Order not found.', 404);
+      need(o.buyerId === uid, 'Only the buyer can mark payment sent.', 403);
+      need(o.status === 'agreed', 'Payment can only be marked sent while awaiting payment.');
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const noteText = p_note ? String(p_note).trim().slice(0, 300) : null;
+      await db.collection('orders').updateOne(
+        { legacyId: o.legacyId },
+        {
+          $set: { status: 'paid', updatedAt: now, ...(noteText ? { note: noteText } : {}) },
+          $push: {
+            history: { id: randomUUID(), status: 'paid', event: 'Buyer marked payment sent (awaiting review)', actor: uid, actorLabel, at: now, note: noteText },
+          },
+        },
+      );
+      await auditLog(db, uid, 'order.payment_sent', o.legacyId, noteText);
+      return null;
+    },
+
+    confirm_delivery: async ({ p_id }, p) => {
+      const uid = uidOf(p);
+      const o = await db.collection('orders').findOne({ legacyId: Number(p_id) });
+      need(Boolean(o), 'Order not found.', 404);
+      need(o.buyerId === uid, 'Only the buyer can confirm delivery.', 403);
+      need(o.status === 'payment_received' || o.status === 'handover', 'Order is not ready for delivery confirmation.');
+      need(!o.deliveryConfirmedAt, 'Delivery is already confirmed.');
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      await db.collection('orders').updateOne(
+        { legacyId: o.legacyId },
+        {
+          $set: { status: 'handover', deliveryConfirmedBy: actorLabel, deliveryConfirmedAt: now, updatedAt: now },
+          $push: {
+            history: { id: randomUUID(), status: 'handover', event: 'Buyer confirmed delivery', actor: uid, actorLabel, at: now, note: 'Ready for super admin settlement review' },
+          },
+        },
+      );
+      await auditLog(db, uid, 'order.delivery_confirmed', o.legacyId);
+      return null;
+    },
+
+    approve_settlement: async ({ p_id }, p) => {
+      const adminId = superOf(p);
+      const o = await db.collection('orders').findOne({ legacyId: Number(p_id) });
+      need(Boolean(o), 'Order not found.', 404);
+      need(Boolean(o.paymentReviewedAt), 'Approve payment review first.');
+      need(Boolean(o.deliveryConfirmedAt), 'Buyer must confirm delivery before settlement review.');
+      need(!o.settlementReviewedAt, 'Settlement review is already approved.');
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, adminId);
+      await db.collection('orders').updateOne(
+        { legacyId: o.legacyId },
+        {
+          $set: { settlementReviewedBy: actorLabel, settlementReviewedAt: now, updatedAt: now },
+          $push: {
+            history: { id: randomUUID(), status: o.status, event: 'Super admin approved settlement review', actor: adminId, actorLabel, at: now, note: 'Mediator can now close this deal' },
+          },
+        },
+      );
+      await auditLog(db, adminId, 'order.settlement_approved', o.legacyId);
       return null;
     },
 
@@ -737,15 +857,272 @@ export function createRpcHandlers(db, config, cloud) {
     },
 
     set_pay_details: async (args, p) => {
-      superOf(p);
-      await db.collection('pay_details').updateOne({ _id: 'singleton' }, { $set: { ...args, updatedAt: new Date() } }, { upsert: true });
+      const uid = superOf(p);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const doc = await getPayDetailsDoc(db);
+      const nextLegacy = {
+        upi: args.p_upi !== undefined ? String(args.p_upi ?? '').trim() : doc.upi ?? '',
+        account: args.p_account !== undefined ? String(args.p_account ?? '').trim() : doc.account ?? '',
+        ifsc: args.p_ifsc !== undefined ? String(args.p_ifsc ?? '').trim() : doc.ifsc ?? '',
+        holder: args.p_holder !== undefined ? String(args.p_holder ?? '').trim() : doc.holder ?? '',
+        branch: args.p_branch !== undefined ? String(args.p_branch ?? '').trim() : doc.branch ?? '',
+        paypal_qr: args.p_paypal_qr !== undefined ? validateQrDataUrl(args.p_paypal_qr) : doc.paypal_qr ?? null,
+      };
+      const nextVersion = Number(doc.approvedVersion ?? 0) + 1;
+      await db.collection('pay_details').updateOne(
+        { _id: 'singleton' },
+        {
+          $set: { ...nextLegacy, options: doc.options, approvedVersion: nextVersion, updatedAt: now, updatedBy: actorLabel },
+          $push: { audit: { $each: [{ id: randomUUID(), version: nextVersion, action: 'updated', actorLabel, at: now, summary: 'Updated legacy payment details' }], $slice: -50 } },
+        },
+        { upsert: true },
+      );
+      await auditLog(db, uid, 'payment_settings.updated', 'singleton', `v${nextVersion}`);
       return null;
     },
 
-    chat_payment: async () => null,
-    share_payment: async (_args, p) => { staffOf(p); return null; },
-    confirm_payment: async (_args, p) => { uidOf(p); return null; },
-    pay_qr: async () => null,
+    save_payment_option: async ({ p_option }, p) => {
+      const uid = superOf(p);
+      const doc = await getPayDetailsDoc(db);
+      const existing = p_option?.id ? doc.options.find((o) => o.id === String(p_option.id)) : null;
+      const clean = sanitizePaymentOption(p_option, existing);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const entry = { ...clean, approved: false, updatedAt: now, updatedBy: actorLabel };
+      const options = existing
+        ? doc.options.map((o) => (o.id === entry.id ? entry : o))
+        : [...doc.options, entry];
+      const auditEntry = {
+        id: randomUUID(),
+        version: Number(doc.approvedVersion ?? 0),
+        action: existing ? 'edited' : 'added',
+        actorLabel,
+        at: now,
+        summary: `${existing ? 'Edited' : 'Added'} "${entry.label}" (${entry.kind}) — pending approval`,
+      };
+      await db.collection('pay_details').updateOne(
+        { _id: 'singleton' },
+        {
+          $set: { options, updatedAt: now, updatedBy: actorLabel },
+          $push: { audit: { $each: [auditEntry], $slice: -50 } },
+        },
+        { upsert: true },
+      );
+      await auditLog(db, uid, existing ? 'payment_option.edited' : 'payment_option.added', entry.id, entry.label);
+      return { id: entry.id, approved: false };
+    },
+
+    approve_payment_option: async ({ p_id }, p) => {
+      const uid = superOf(p);
+      const id = String(p_id ?? '').trim();
+      const doc = await getPayDetailsDoc(db);
+      const target = doc.options.find((o) => o.id === id);
+      need(Boolean(target), 'Payment option not found.', 404);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const nextVersion = Number(doc.approvedVersion ?? 0) + 1;
+      const options = doc.options.map((o) => (o.id === id ? { ...o, approved: true, enabled: true, approvedAt: now, approvedBy: actorLabel, updatedAt: now } : o));
+      const legacyPatch = syncLegacyFromOptions(options);
+      const auditEntry = {
+        id: randomUUID(),
+        version: nextVersion,
+        action: 'approved',
+        actorLabel,
+        at: now,
+        summary: `Approved "${target.label}" (${target.kind})`,
+      };
+      await db.collection('pay_details').updateOne(
+        { _id: 'singleton' },
+        {
+          $set: { options, ...legacyPatch, approvedVersion: nextVersion, updatedAt: now, updatedBy: actorLabel },
+          $push: { audit: { $each: [auditEntry], $slice: -50 } },
+        },
+        { upsert: true },
+      );
+      await auditLog(db, uid, 'payment_option.approved', id, `v${nextVersion}`);
+      return { version: nextVersion };
+    },
+
+    toggle_payment_option: async ({ p_id, p_enabled }, p) => {
+      const uid = superOf(p);
+      const id = String(p_id ?? '').trim();
+      const doc = await getPayDetailsDoc(db);
+      const target = doc.options.find((o) => o.id === id);
+      need(Boolean(target), 'Payment option not found.', 404);
+      const enabled = Boolean(p_enabled);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const options = doc.options.map((o) => (o.id === id ? { ...o, enabled, updatedAt: now, updatedBy: actorLabel } : o));
+      const legacyPatch = syncLegacyFromOptions(options);
+      const auditEntry = {
+        id: randomUUID(),
+        version: Number(doc.approvedVersion ?? 0),
+        action: enabled ? 'enabled' : 'disabled',
+        actorLabel,
+        at: now,
+        summary: `${enabled ? 'Enabled' : 'Disabled'} "${target.label}"`,
+      };
+      await db.collection('pay_details').updateOne(
+        { _id: 'singleton' },
+        {
+          $set: { options, ...legacyPatch, updatedAt: now, updatedBy: actorLabel },
+          $push: { audit: { $each: [auditEntry], $slice: -50 } },
+        },
+        { upsert: true },
+      );
+      await auditLog(db, uid, enabled ? 'payment_option.enabled' : 'payment_option.disabled', id, target.label);
+      return null;
+    },
+
+    remove_payment_option: async ({ p_id }, p) => {
+      const uid = superOf(p);
+      const id = String(p_id ?? '').trim();
+      const doc = await getPayDetailsDoc(db);
+      const target = doc.options.find((o) => o.id === id);
+      need(Boolean(target), 'Payment option not found.', 404);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, uid);
+      const nextVersion = Number(doc.approvedVersion ?? 0) + 1;
+      const options = doc.options.filter((o) => o.id !== id);
+      const legacyPatch = syncLegacyFromOptions(options);
+      const auditEntry = {
+        id: randomUUID(),
+        version: nextVersion,
+        action: 'removed',
+        actorLabel,
+        at: now,
+        summary: `Removed "${target.label}" (${target.kind})`,
+      };
+      await db.collection('pay_details').updateOne(
+        { _id: 'singleton' },
+        {
+          $set: { options, ...legacyPatch, approvedVersion: nextVersion, updatedAt: now, updatedBy: actorLabel },
+          $push: { audit: { $each: [auditEntry], $slice: -50 } },
+        },
+        { upsert: true },
+      );
+      await auditLog(db, uid, 'payment_option.removed', id, target.label);
+      return null;
+    },
+
+    chat_payment: async ({ p_id }, p) => {
+      const uid = uidOf(p);
+      const convId = Number(p_id);
+      if (!convId) return null;
+      const conv = await db.collection('conversations').findOne({ legacyId: convId });
+      if (!conv) return null;
+      const staff = isAdminRole(p.role);
+      if (!staff && conv.userId !== uid) return null; // seller never sees payment details
+      const orderFilter = conv.listingId
+        ? { conversationId: convId, status: 'agreed' }
+        : { buyerId: conv.userId, status: 'agreed' };
+      const due = await db.collection('orders').find(orderFilter).sort({ legacyId: 1 }).toArray();
+      if (!due.length) return null;
+      const doc = await getPayDetailsDoc(db);
+      const approved = doc.options.filter((o) => o.approved && o.enabled);
+      const upiOpt = approved.find((o) => o.kind === 'upi' && o.upi);
+      const bankOpt = approved.find((o) => o.kind === 'bank' && (o.account || o.holder));
+      const paypalOpt = approved.find((o) => o.kind === 'paypal');
+      return {
+        orders: due.map((o) => ({ id: o.legacyId, token: o.token, amount: o.amount })),
+        options: approved.map(publicPayOption),
+        ...(upiOpt ? { upi: upiOpt.upi } : doc.upi ? { upi: doc.upi } : {}),
+        ...(bankOpt
+          ? { bank: { account: bankOpt.account, ifsc: bankOpt.ifsc, holder: bankOpt.holder, branch: bankOpt.branch } }
+          : doc.account ? { bank: { account: doc.account, ifsc: doc.ifsc, holder: doc.holder, branch: doc.branch } } : {}),
+        ...(paypalOpt || doc.paypal_qr ? { paypal: true } : {}),
+      };
+    },
+
+    share_payment: async ({ p_id, p_via, p_orders, p_option_id }, p) => {
+      const uid = staffOf(p);
+      const convId = Number(p_id);
+      const conv = await db.collection('conversations').findOne({ legacyId: convId });
+      need(Boolean(conv), 'Chat not found.', 404);
+      await whoWrites(conv, p); // ensures regular admins can only share inside invited/mediated chats
+      const orderIds = (Array.isArray(p_orders) ? p_orders : []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
+      need(orderIds.length > 0, 'Pick at least one unpaid order.');
+      const validOrders = await db.collection('orders').find({ legacyId: { $in: orderIds }, buyerId: conv.userId, status: 'agreed' }).toArray();
+      need(validOrders.length > 0, 'No matching unpaid orders.');
+      const doc = await getPayDetailsDoc(db);
+      const approved = doc.options.filter((o) => o.approved && o.enabled);
+      const option = p_option_id
+        ? approved.find((o) => o.id === String(p_option_id))
+        : approved.find((o) => o.kind === String(p_via));
+      need(Boolean(option) || (['upi', 'bank', 'paypal'].includes(String(p_via)) && Boolean(doc[p_via === 'bank' ? 'account' : p_via === 'paypal' ? 'paypal_qr' : 'upi'])), 'That payment option is not approved or available.');
+      const via = option ? option.kind : String(p_via);
+      const label = option ? option.label : via.toUpperCase();
+      const msgId = await nextId(db, 'messages');
+      await db.collection('messages').insertOne({
+        legacyId: msgId,
+        conversationId: convId,
+        senderId: uid,
+        fromStaff: true,
+        body: `Payment details shared: ${label}`,
+        payVia: via === 'custom' ? 'custom' : via,
+        payOptionId: option?.id ?? null,
+        payOptionLabel: label,
+        payOrders: validOrders.map((o) => o.legacyId),
+        createdAt: new Date(),
+      });
+      await bumpChat(convId, 'staff');
+      await auditLog(db, uid, 'payment.shared', convId, `${label} -> #${validOrders.map((o) => o.legacyId).join(',')}`);
+      return null;
+    },
+
+    confirm_payment: async ({ p_id, p_ref, p_hold }, p) => {
+      const adminId = superOf(p);
+      const o = await db.collection('orders').findOne({ legacyId: Number(p_id) });
+      need(Boolean(o), 'Order not found.', 404);
+      need(o.status === 'agreed' || o.status === 'paid', 'Payment is already confirmed for this order.');
+      const ref = p_ref ? String(p_ref).trim().slice(0, 120) : o.rzpPaymentId ?? null;
+      const hold = Boolean(p_hold);
+      const now = new Date();
+      const actorLabel = await actorLabelOf(db, adminId);
+      const nextStatus = hold ? 'paid' : 'payment_received';
+      const set = {
+        status: nextStatus,
+        updatedAt: now,
+        ...(ref ? { rzpPaymentId: ref } : {}),
+        ...(!hold ? { paidAt: now, paymentReviewedBy: actorLabel, paymentReviewedAt: now } : {}),
+      };
+      await db.collection('orders').updateOne(
+        { legacyId: o.legacyId },
+        {
+          $set: set,
+          $push: {
+            history: {
+              id: randomUUID(),
+              status: nextStatus,
+              event: hold ? 'Super admin placed PayPal payment on hold' : 'Super admin approved payment review',
+              actor: adminId,
+              actorLabel,
+              at: now,
+              note: ref ? `Ref: ${ref}` : null,
+            },
+          },
+        },
+      );
+      await auditLog(db, adminId, hold ? 'order.payment_hold' : 'order.payment_approved', o.legacyId, ref);
+      return null;
+    },
+
+    pay_qr: async ({ p_id, p_option_id }, p) => {
+      const uid = uidOf(p);
+      const convId = Number(p_id);
+      if (!convId) return null;
+      const conv = await db.collection('conversations').findOne({ legacyId: convId });
+      if (!conv) return null;
+      if (!isAdminRole(p.role) && conv.userId !== uid) return null;
+      const doc = await getPayDetailsDoc(db);
+      if (p_option_id) {
+        const opt = doc.options.find((o) => o.id === String(p_option_id) && o.approved && o.enabled);
+        return opt?.qrDataUrl ?? null;
+      }
+      const paypalOpt = doc.options.find((o) => o.kind === 'paypal' && o.approved && o.enabled && o.qrDataUrl);
+      return paypalOpt?.qrDataUrl ?? doc.paypal_qr ?? null;
+    },
 
     add_alert: async ({ p_hall, p_price }, p) => {
       const uid = uidOf(p);
@@ -762,19 +1139,176 @@ async function buyListing(db, p_token, p) {
   need(Boolean(p?.id), 'Please sign in first.', 401);
   need(!isAdminRole(p.role), 'Admin accounts cannot buy or sell on Boss Grid. Create a separate buyer/seller account.', 403);
   const uid = p.id;
-  const buyerProf = await db.collection('profiles').findOne({ legacyId: uid }, { projection: { restricted: 1, buyerBlocked: 1 } });
+  const buyerProf = await db.collection('profiles').findOne({ legacyId: uid }, { projection: { restricted: 1, buyerBlocked: 1, name: 1, email: 1 } });
   need(!buyerProf?.restricted && !buyerProf?.buyerBlocked, 'Your account is restricted from buying and selling on Boss Grid.', 403);
   const l = await db.collection('listings').findOne({ token: String(p_token), status: { $in: ['listing_approved', 'availability_confirmed'] } });
   need(Boolean(l) && Number(l.expectedPrice) > 0, 'Listing is not available for instant buy.');
   need(l.sellerId !== uid, 'You cannot buy your own listing.');
+  const now = new Date();
+  // Reuse or create a mediated 3-party conversation for this deal.
+  let conv = await db.collection('conversations').findOne({ userId: uid, listingId: l.legacyId, status: 'open' });
+  if (!conv) {
+    const convId = await newChatNumber(db);
+    conv = { legacyId: convId, userId: uid, listingId: l.legacyId, status: 'open', flagged: false, userUnread: 0, staffUnread: 0, sellerUnread: 0, updatedAt: now, teamInvited: false };
+    await db.collection('conversations').insertOne(conv);
+  }
+  const mediator = await ensureDealMediator(db, conv.legacyId);
   const amount = Math.round(Number(l.expectedPrice) * 1.3);
   const id = await nextId(db, 'orders');
   await db.collection('orders').insertOne({
-    legacyId: id, listingId: l.legacyId, conversationId: null, buyerId: uid, sellerId: l.sellerId,
-    token: l.token, amount, payout: payoutOf(amount), status: 'agreed', createdAt: new Date(), updatedAt: new Date(),
+    legacyId: id, listingId: l.legacyId, conversationId: conv.legacyId, buyerId: uid, sellerId: l.sellerId,
+    token: l.token, amount, payout: payoutOf(amount), status: 'agreed',
+    mediatorId: mediator?.id ?? null, mediatorName: mediator?.name ?? null,
+    history: [{ id: randomUUID(), status: 'agreed', event: 'Order created (awaiting payment)', actor: uid, actorLabel: buyerProf?.name || buyerProf?.email || 'Buyer', at: now, note: mediator ? `Assigned mediator: ${mediator.name}` : null }],
+    createdAt: now, updatedAt: now,
   });
   await auditLog(db, uid, 'order.buy', id, l.token);
   return id;
+}
+
+const VALID_PAY_KINDS = new Set(['upi', 'bank', 'paypal', 'custom']);
+const MAX_QR_DATA_URL_LEN = 120_000;
+
+function validateQrDataUrl(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const s = String(raw).trim();
+  need(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s), 'QR code must be a valid JPEG, PNG, or WebP image.');
+  need(s.length <= MAX_QR_DATA_URL_LEN, 'QR code image is too large (keep under ~85 KB after compression).');
+  return s;
+}
+
+function sanitizePaymentOption(raw, existing) {
+  need(raw && typeof raw === 'object', 'Invalid payment option.');
+  const kind = String(raw.kind ?? existing?.kind ?? '').trim().toLowerCase();
+  need(VALID_PAY_KINDS.has(kind), 'Payment option type must be upi, bank, paypal, or custom.');
+  const label = String(raw.label ?? existing?.label ?? '').trim();
+  need(label.length >= 2 && label.length <= 60, 'Label must be 2 to 60 characters.');
+  const upi = String(raw.upi ?? '').trim().slice(0, 120);
+  const holder = String(raw.holder ?? '').trim().slice(0, 120);
+  const account = String(raw.account ?? '').trim().slice(0, 80);
+  const ifsc = String(raw.ifsc ?? '').trim().slice(0, 40);
+  const branch = String(raw.branch ?? '').trim().slice(0, 120);
+  const handle = String(raw.handle ?? '').trim().slice(0, 120);
+  const instructions = String(raw.instructions ?? '').trim().slice(0, 500);
+  const qrDataUrl = raw.qrDataUrl !== undefined ? validateQrDataUrl(raw.qrDataUrl) : (existing?.qrDataUrl ?? null);
+  if (kind === 'upi') need(Boolean(upi) || Boolean(qrDataUrl), 'Enter a UPI ID or attach a QR image.');
+  if (kind === 'bank') need(Boolean(holder) && Boolean(account) && Boolean(ifsc), 'Bank transfer requires holder name, account number, and IFSC.');
+  if (kind === 'paypal') need(Boolean(handle) || Boolean(qrDataUrl), 'Enter a PayPal email/handle or attach a QR image.');
+  if (kind === 'custom') need(Boolean(instructions) || Boolean(qrDataUrl), 'Custom option requires instructions or a QR image.');
+  return {
+    id: existing?.id ?? `pay_${randomUUID().slice(0, 8)}`,
+    kind,
+    label,
+    enabled: existing ? Boolean(existing.enabled) : true,
+    upi,
+    holder,
+    account,
+    ifsc,
+    branch,
+    handle,
+    instructions,
+    qrDataUrl,
+  };
+}
+
+function publicPayOption(o) {
+  return {
+    id: o.id,
+    kind: o.kind,
+    label: o.label,
+    upi: o.upi || undefined,
+    holder: o.holder || undefined,
+    account: o.account || undefined,
+    ifsc: o.ifsc || undefined,
+    branch: o.branch || undefined,
+    handle: o.handle || undefined,
+    instructions: o.instructions || undefined,
+    has_qr: Boolean(o.qrDataUrl),
+  };
+}
+
+function syncLegacyFromOptions(options) {
+  const approved = options.filter((o) => o.approved && o.enabled);
+  const upi = approved.find((o) => o.kind === 'upi');
+  const bank = approved.find((o) => o.kind === 'bank');
+  const paypal = approved.find((o) => o.kind === 'paypal');
+  return {
+    upi: upi?.upi ?? '',
+    account: bank?.account ?? '',
+    ifsc: bank?.ifsc ?? '',
+    holder: bank?.holder ?? '',
+    branch: bank?.branch ?? '',
+    paypal_qr: paypal?.qrDataUrl ?? null,
+  };
+}
+
+async function getPayDetailsDoc(db) {
+  const raw = await db.collection('pay_details').findOne({ _id: 'singleton' });
+  if (!raw) return { options: [], approvedVersion: 0, audit: [], upi: '', account: '', ifsc: '', holder: '', branch: '', paypal_qr: null };
+  let options = Array.isArray(raw.options) ? raw.options : null;
+  if (!options) {
+    options = [];
+    if (raw.upi) options.push({ id: 'legacy_upi', kind: 'upi', label: 'UPI', enabled: true, approved: true, upi: raw.upi, holder: '', account: '', ifsc: '', branch: '', handle: '', instructions: '', qrDataUrl: null });
+    if (raw.account || raw.holder) options.push({ id: 'legacy_bank', kind: 'bank', label: 'Bank transfer', enabled: true, approved: true, upi: '', holder: raw.holder ?? '', account: raw.account ?? '', ifsc: raw.ifsc ?? '', branch: raw.branch ?? '', handle: '', instructions: '', qrDataUrl: null });
+    if (raw.paypal_qr) options.push({ id: 'legacy_paypal', kind: 'paypal', label: 'PayPal', enabled: true, approved: true, upi: '', holder: '', account: '', ifsc: '', branch: '', handle: '', instructions: '', qrDataUrl: raw.paypal_qr });
+  }
+  return { ...raw, options, approvedVersion: Number(raw.approvedVersion ?? 0), audit: Array.isArray(raw.audit) ? raw.audit : [] };
+}
+
+async function actorLabelOf(db, uid) {
+  if (!uid) return 'System';
+  const prof = await db.collection('profiles').findOne({ legacyId: uid }, { projection: { name: 1, displayName: 1, email: 1, role: 1 } });
+  return prof?.displayName || prof?.name || prof?.email || String(uid);
+}
+
+async function pickMediator(db) {
+  const admins = await db.collection('profiles').find(
+    { role: 'admin', restricted: { $ne: true }, buyerBlocked: { $ne: true } },
+    { projection: { legacyId: 1, name: 1, displayName: 1, email: 1 } },
+  ).toArray();
+  const pool = admins.length
+    ? admins
+    : await db.collection('profiles').find({ role: 'super_admin' }, { projection: { legacyId: 1, name: 1, displayName: 1, email: 1 } }).toArray();
+  if (!pool.length) return null;
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  return { id: chosen.legacyId, name: chosen.displayName || chosen.name || chosen.email || 'BOSS GRID Mediator' };
+}
+
+async function ensureDealMediator(db, convId) {
+  const conv = await db.collection('conversations').findOne({ legacyId: convId });
+  if (!conv) return null;
+  if (conv.mediatorId && conv.teamInvited) {
+    return { id: conv.mediatorId, name: conv.mediatorName || (await actorLabelOf(db, conv.mediatorId)) };
+  }
+  const mediator = await pickMediator(db);
+  const now = new Date();
+  await db.collection('conversations').updateOne(
+    { legacyId: convId },
+    {
+      $set: {
+        teamInvited: true,
+        flagged: true,
+        updatedAt: now,
+        ...(mediator ? { mediatorId: mediator.id, mediatorName: mediator.name } : {}),
+      },
+    },
+  );
+  if (mediator) {
+    const msgId = await nextId(db, 'messages');
+    await db.collection('messages').insertOne({
+      legacyId: msgId,
+      conversationId: convId,
+      senderId: mediator.id,
+      fromStaff: true,
+      body: `BOSS GRID assigned ${mediator.name} to mediate this deal. Buyer, seller, and mediator are now in this chat.`,
+      createdAt: now,
+    });
+    await db.collection('conversations').updateOne(
+      { legacyId: convId },
+      { $inc: { userUnread: 1, sellerUnread: 1, staffUnread: 1 } },
+    );
+  }
+  return mediator;
 }
 
 async function refreshListingShots(db, listingId) {

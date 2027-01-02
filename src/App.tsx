@@ -43,6 +43,8 @@ const PayAllPage = lazy(() => import('./pages/PayAllPage'));
 const PayPage = lazy(() => import('./pages/PayPage'));
 const PayoutsPage = lazy(() => import('./pages/PayoutsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+// Localhost-only dev preview — strictly tree-shaken out of production builds (`import.meta.env.DEV === false`).
+const DevMediatedDemo = import.meta.env.DEV ? lazy(() => import('./components/deals/MediatedDealPrototype')) : null;
 
 export default function App() {
   return <BrowserRouter><Shell /></BrowserRouter>;
@@ -90,6 +92,7 @@ export function Shell() {
             <Route path="/sellers" element={<SellersPage />} />
             <Route path="/sellers/:code" element={<SellersPage one />} />
             <Route path="/buyers" element={<BuyersPage />} />
+            {DevMediatedDemo && <Route path="/__dev/mediated-deal-demo" element={<DevMediatedDemo />} />}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

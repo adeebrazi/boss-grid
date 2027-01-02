@@ -19,7 +19,7 @@ import { ask } from '../../lib/ask';
 type Shot = { key: string; blob: Blob; url: string; category: string };
 
 const MAX_PHOTO = 4 * 1024 * 1024;
-const MIN_SHOTS = 3;
+const MIN_SHOTS = 1;
 const MAX_SHOTS = 8;
 const CATEGORIES = ['Home Village', 'Profile', 'Heroes', 'Troops', 'Spells', 'Pets', 'Equipment', 'Sceneries', 'Skins', 'Builder Base', 'Other'];
 const STEPS = {
@@ -96,7 +96,7 @@ export default function ListingWizard({ userId, start: first, editing, onClose, 
     if (name === 'Photos') {
       if (queue.length > 0) return 'Finish checking the photos first.';
       const total = shots.length + kept;
-      if (total < MIN_SHOTS) return `Add at least ${MIN_SHOTS} screenshots (${total}/${MIN_SHOTS} added).`;
+      if (total < MIN_SHOTS) return MIN_SHOTS === 1 ? 'Add at least 1 screenshot.' : `Add at least ${MIN_SHOTS} screenshots (${total}/${MIN_SHOTS} added).`;
       if (total > MAX_SHOTS) return `A listing can have at most ${MAX_SHOTS} screenshots.`;
       return null;
     }

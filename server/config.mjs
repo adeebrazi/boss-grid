@@ -51,6 +51,14 @@ export function loadConfig(env = process.env) {
       pin: env.ADMIN_GATE_PIN?.trim() || '',
       secret: env.ADMIN_GATE_SECRET?.trim() || '',
     }),
+    email: Object.freeze({
+      resendApiKey: env.RESEND_API_KEY?.trim() || '',
+      receiptFrom: env.RECEIPT_FROM_EMAIL?.trim() || 'Boss Grid <receipt@bossgrid.in>',
+      ordersFrom: env.ORDERS_FROM_EMAIL?.trim() || 'Boss Grid <orders@bossgrid.in>',
+      supportFrom: env.SUPPORT_FROM_EMAIL?.trim() || 'Boss Grid <support@bossgrid.in>',
+      salesFrom: env.SALES_FROM_EMAIL?.trim() || 'Boss Grid <sales@bossgrid.in>',
+      replyTo: env.REPLY_TO_EMAIL?.trim() || 'support@bossgrid.in',
+    }),
     smtp: Object.freeze({
       host: env.SMTP_HOST?.trim() || '',
       port: Number(env.SMTP_PORT ?? 465) || 465,
@@ -75,6 +83,7 @@ export function readinessSummary(config) {
     turnstileConfigured: Boolean(config.auth.turnstileSecret),
     firebaseConfigured: Boolean(config.firebase.projectId),
     adminGateConfigured: Boolean(/^\d{6}$/.test(config.adminGate.pin) && config.adminGate.secret.length >= 16),
+    emailConfigured: Boolean(config.email.resendApiKey),
     smtpConfigured: Boolean(config.smtp.host && config.smtp.user && config.smtp.password),
   };
 }

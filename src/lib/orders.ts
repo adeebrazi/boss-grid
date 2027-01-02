@@ -1,7 +1,23 @@
+export type OrderHistoryEntry = {
+  id: string;
+  status: string;
+  event: string;
+  actor: string | null;
+  actorLabel: string;
+  at: string;
+  note?: string | null;
+};
+
 export type Order = {
   id: number; listing_id: number; conversation_id: number | null; buyer_id: string; seller_id: string; token: string; amount: number;
   status: 'agreed' | 'paid' | 'payment_received' | 'handover' | 'completed' | 'cancelled'; note: string | null; created_at: string; updated_at: string;
   payout: number; rzp_payment_id: string | null; payout_ref: string | null; paid_out_at: string | null;
+  mediator_id?: string | null; mediator_name?: string | null;
+  payment_reviewed_by?: string | null; payment_reviewed_at?: string | null;
+  delivery_confirmed_by?: string | null; delivery_confirmed_at?: string | null;
+  settlement_reviewed_by?: string | null; settlement_reviewed_at?: string | null;
+  closed_by?: string | null; closed_at?: string | null;
+  history?: OrderHistoryEntry[];
 };
 export const isOpen = (o: Order) => o.status !== 'completed' && o.status !== 'cancelled';
 // what BOSS GRID keeps: the 30%, out of which the payment company's fee is paid

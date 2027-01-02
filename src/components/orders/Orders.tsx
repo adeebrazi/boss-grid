@@ -84,6 +84,27 @@ export default function Orders({ userId, manage = false, superAdmin = false, peo
     if (supabase && report(await supabase.rpc('set_order_status', { p_id: id, p_status: status, p_note: note }), 'Order updated.')) void load();
   }
 
+  async function markPaymentSent(o: Order) {
+    const note = await askText({
+      title: 'Mark payment sent?',
+      message: `Share your payment reference or UTR for order #${o.id} (${rupees(o.amount)}). A super admin will verify the money in our bank before handover.`,
+      input: { label: 'Payment reference (optional)' },
+      confirm: 'Mark payment sent',
+    });
+    if (note === null) return;
+    if (supabase && report(await supabase.rpc('mark_payment_sent', { p_id: o.id, p_note: note }), 'Payment sent for review.')) void load();
+  }
+
+  async function confirmDelivery(o: Order) {
+    if (!(await ask({ title: 'Confirm delivery?', message: `Confirm that you received the account for order #${o.id} (${o.token}). After this, a super admin reviews the seller settlement.`, confirm: 'Confirm delivery' }))) return;
+    if (supabase && report(await supabase.rpc('confirm_delivery', { p_id: o.id }), 'Delivery confirmed.')) void load();
+  }
+
+  async function approveSettlement(o: Order) {
+    if (!(await ask({ title: 'Approve settlement review?', message: `Approve settlement for order #${o.id} (seller payout ${rupees(o.payout)}). The assigned mediator can then mark this deal closed.`, confirm: 'Approve settlement' }))) return;
+    if (supabase && report(await supabase.rpc('approve_settlement', { p_id: o.id }), 'Settlement review approved.')) void load();
+  }
+
   async function paidOut(o: Order) {
     const ref = await askText({ title: 'Record the payout?', message: `Pay the seller ${rupees(o.payout)} first, by UPI or bank transfer. The seller sees the reference.`,
       input: { label: 'Payout reference (UTR or UPI ref)', required: true }, confirm: 'Record payout' });
@@ -127,13 +148,32 @@ export default function Orders({ userId, manage = false, superAdmin = false, peo
                 {STEPS.map(([s, name], i) => <li key={s} className={i <= at ? 'done' : ''} aria-current={i === at ? 'step' : undefined}>{name}</li>)}
               </ol>
             )}
+            {o.mediator_name && <p className="muted">Assigned mediator: <strong>{o.mediator_name}</strong></p>}
             {o.note && <p className="notice">{o.note}</p>}
             {o.status === 'paid' && <p className="notice">The PayPal payment is on hold until the money is in our bank. Please wait with the handover.</p>}
             {o.status === 'agreed' && o.seller_id === userId && <p className="muted">Waiting for the buyer's payment. Do not hand over the account until this order says Payment received.</p>}
             {o.payout_ref && (o.seller_id === userId || manage) && <p className="muted">Paid out {rupees(o.payout)} · reference <span className="exact">{o.payout_ref}</span></p>}
             {manage && o.rzp_payment_id && <p className="muted">Payment: <span className="exact">{o.rzp_payment_id}</span></p>}
+            {manage && (o.mediator_name || o.payment_reviewed_by || o.delivery_confirmed_by || o.settlement_reviewed_by) && (
+              <small className="muted">
+                Payment review: <strong>{o.payment_reviewed_by ?? 'Pending'}</strong> ·{' '}
+                Delivery confirmed: <strong>{o.delivery_confirmed_by ?? 'Pending'}</strong> ·{' '}
+                Settlement review: <strong>{o.settlement_reviewed_by ?? 'Pending'}</strong> ·{' '}
+                Closed by: <strong>{o.closed_by ?? 'Pending'}</strong>
+              </small>
+            )}
             {manage && o.status === 'completed' && !o.paid_out_at && <p className="muted">Pay the seller {rupees(o.payout)} · <span className="exact">{payeeText(payees[o.seller_id])}</span></p>}
-            {o.buyer_id === userId && o.status === 'agreed' && <Link className="btn btn-primary btn-sm" to={`/pay/${o.id}`}>Pay {rupees(o.amount)}</Link>}
+            {o.buyer_id === userId && o.status === 'agreed' && (
+              <div className="actions flex-wrap">
+                <Link className="btn btn-primary btn-sm" to={`/pay/${o.id}`}>Pay {rupees(o.amount)}</Link>
+                <button className="btn btn-ghost btn-sm" type="button" onClick={() => markPaymentSent(o)}>I have sent payment</button>
+              </div>
+            )}
+            {o.buyer_id === userId && (o.status === 'payment_received' || o.status === 'handover') && !o.delivery_confirmed_at && (
+              <div className="actions flex-wrap">
+                <button className="btn btn-primary btn-sm" type="button" onClick={() => confirmDelivery(o)}>Confirm delivery</button>
+              </div>
+            )}
             {o.buyer_id === userId && o.status === 'completed' && (
               <div className="rate" role="group" aria-label="Rate the seller">
                 <span>{stars[o.id] ? 'Your rating of the seller:' : 'How was the seller?'}</span>
@@ -145,14 +185,29 @@ export default function Orders({ userId, manage = false, superAdmin = false, peo
               </div>
             )}
             {manage && (isOpen(o) || (o.status === 'completed' && !o.paid_out_at)) && (
-              <div className="actions">
+              <div className="actions flex-wrap">
                 {superAdmin && o.status === 'agreed' && <button className="btn btn-primary btn-sm" type="button" onClick={() => approve(o)}>Payment received</button>}
                 {superAdmin && o.status === 'agreed' && <button className="btn btn-ghost btn-sm" type="button" onClick={() => approve(o, true)}>PayPal: put on hold</button>}
                 {superAdmin && o.status === 'paid' && <button className="btn btn-primary btn-sm" type="button" onClick={() => approve(o)}>The money is in our bank</button>}
+                {superAdmin && o.payment_reviewed_at && o.delivery_confirmed_at && !o.settlement_reviewed_at && isOpen(o) && (
+                  <button className="btn btn-primary btn-sm" type="button" onClick={() => approveSettlement(o)}>Approve settlement review</button>
+                )}
                 {next && <button className="btn btn-primary btn-sm" type="button" onClick={() => move(o, next)}>Mark: {STEPS.find(([s]) => s === next)![1]}</button>}
                 {o.status === 'completed' && <button className="btn btn-primary btn-sm" type="button" onClick={() => paidOut(o)}>Mark: Payout done</button>}
                 {isOpen(o) && <button className="btn btn-ghost btn-sm" type="button" onClick={() => move(o, 'cancelled')}>Cancel order</button>}
               </div>
+            )}
+            {Array.isArray(o.history) && o.history.length > 0 && (
+              <details>
+                <summary><small className="muted">Order history ({o.history.length})</small></summary>
+                <ol style={{ listStyle: 'none', padding: 0, margin: '0.4rem 0 0', display: 'grid', gap: '0.3rem' }}>
+                  {o.history.map((h) => (
+                    <li key={h.id} className="card" style={{ padding: '0.35rem 0.65rem' }}>
+                      <small><strong>{h.event}</strong> · {h.actorLabel}{h.note ? ` — ${h.note}` : ''}</small>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             )}
             {!manage && isOpen(o) && o.status !== 'agreed' && o.status !== 'paid' && <p className="muted">BOSS GRID holds the payment until the account is handed over. Need help? Invite the team in the <Link className="underline" to={o.conversation_id ? `/chat/${o.conversation_id}` : '/chat'}>listing chat</Link>.</p>}
           </article>

@@ -18,11 +18,12 @@ import type { Payment, Way } from './PayCard';
 type Conversation = {
   id: number; user_id: string; listing_id: number | null; status: string; flagged: boolean; closed_at: string | null;
   user_unread: number; staff_unread: number; seller_unread: number; updated_at: string; team_invited: boolean;
+  mediator_id?: string | null; mediator_name?: string | null;
 };
 type Message = {
   id: number; conversation_id: number; sender_id: string; from_staff: boolean; body: string; created_at: string;
   offer_amount?: number | null; offer_status?: 'pending' | 'accepted' | 'declined' | 'replaced' | null; image?: string | null;
-  pay_via?: Way | null; pay_orders?: number[] | null;
+  pay_via?: Way | null; pay_option_id?: string | null; pay_option_label?: string | null; pay_orders?: number[] | null;
 };
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -328,7 +329,7 @@ export default function Chat({ userId, staff = false, superAdmin = false, listin
               {avatar(current)}
               <div className="chat-head-text">
                 <b>{title(current)}</b>
-                <small>{role(current)}{current.id > 0 && !title(current).includes('#') && ` · chat\u00a0#${current.id}`}{current.status === 'closed' ? ' · closed' : ''}{current.team_invited ? ' · team invited' : ''}</small>
+                <small>{role(current)}{current.id > 0 && !title(current).includes('#') && ` · chat\u00a0#${current.id}`}{current.status === 'closed' ? ' · closed' : ''}{current.team_invited ? (current.mediator_name ? ` · mediator: ${current.mediator_name}` : ' · team invited') : ''}</small>
               </div>
               {!helping && current.listing_id && current.status === 'open' && !current.team_invited && (
                 <button className="btn btn-ghost btn-sm chat-invite" type="button" onClick={invite}><ShieldCheck aria-hidden="true" /> <span>Invite the BOSS GRID team</span></button>
@@ -374,7 +375,7 @@ export default function Chat({ userId, staff = false, superAdmin = false, listin
                         )}
                       </span>
                     ) : m.pay_via ? (
-                      <PayCard chat={current.id} via={m.pay_via} orders={m.pay_orders ?? []} payment={payment} payer={staff || current.user_id === userId} />
+                      <PayCard chat={current.id} via={m.pay_via} orders={m.pay_orders ?? []} payment={payment} payer={staff || current.user_id === userId} optionId={m.pay_option_id} optionLabel={m.pay_option_label} />
                     ) : (
                       <>
                         {m.image && <ChatPhoto name={m.image} />}

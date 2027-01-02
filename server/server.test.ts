@@ -13,6 +13,8 @@ import { authorize, isSessionActive, resolveEffectiveRole, verifyTurnstile } fro
 import { buildAssetSpec, buildPublicImageUrl, buildSignedReadSpec, signCloudinaryParams, validateJpegUpload } from './cloudinary.mjs';
 import { loadConfig, readinessSummary } from './config.mjs';
 import { decryptField, encryptField, safeEqual, sha256BytesHex, sha256Hex } from './crypto.mjs';
+import { buildReceiptEmail, sendOrderReceipt } from './email.mjs';
+import { createRpcHandlers } from './rpc.mjs';
 import { API_ROUTE_MAPPINGS, COLLECTION_MAPPINGS, PERMISSION_MATRIX } from './mappings.mjs';
 import { verifyFirebaseIdToken } from './firebaseAuth.mjs';
 import { buildMigrationPlan } from './migrate/plan.mjs';
@@ -639,5 +641,191 @@ describe('admin gate (6-digit server PIN + signed HttpOnly cookie + rate limit)'
     expect(hasValidGateCookie({ headers: { cookie: pair } } as never, cfg, 1000 + 5 * 3600_000)).toBe(false); // expired
     expect(hasValidGateCookie({ headers: { cookie: `${pair}0` } } as never, cfg, 2000)).toBe(false); // tampered
     expect(clearGateCookie()).toContain('Max-Age=0');
+  });
+});
+
+describe('transactional email (Resend receipts)', () => {
+  it('skips safely when RESEND_API_KEY is unset and escapes HTML when sending receipt@bossgrid.in', async () => {
+    const emptyCfg = loadConfig({});
+    const skipped = await sendOrderReceipt(
+      { order: { legacyId: 42, token: 'BG12345678', amount: 12500 }, buyer: { email: 'buyer@example.com', name: 'Test' } },
+      emptyCfg,
+    );
+    expect(skipped).toMatchObject({ ok: false, skipped: true });
+
+    const built = buildReceiptEmail({
+      orderId: 42,
+      token: 'BG12345678',
+      amount: 12500,
+      buyerName: '<script>alert(1)</script>',
+      listingName: 'TH16 Max',
+    });
+    expect(built.html).not.toContain('<script>');
+    expect(built.html).toContain('₹12,500');
+
+    let capturedBody = '';
+    let capturedAuth = '';
+    const okCfg = loadConfig({ RESEND_API_KEY: 're_test_key' });
+    const sent = await sendOrderReceipt(
+      { order: { legacyId: 42, token: 'BG12345678', amount: 12500 }, buyer: { email: 'buyer@example.com', name: 'Ravi' }, listing: { name: 'TH16 Max' } },
+      okCfg,
+      async (_url, init) => {
+        capturedAuth = String((init?.headers as Record<string, string>)?.Authorization ?? '');
+        capturedBody = String(init?.body ?? '');
+        return new Response(JSON.stringify({ id: 'em_123' }), { status: 200 });
+      },
+    );
+    expect(sent).toEqual({ ok: true, id: 'em_123' });
+    expect(capturedAuth).toBe('Bearer re_test_key');
+    expect(JSON.parse(capturedBody)).toMatchObject({
+      from: 'Boss Grid <receipt@bossgrid.in>',
+      reply_to: 'support@bossgrid.in',
+      to: ['buyer@example.com'],
+    });
+  });
+});
+
+describe('mediated deal workflow & dynamic payment settings (RPC)', () => {
+  function makeFakeDb() {
+    const store = new Map<string, Record<string, unknown>[]>();
+    const col = (name: string) => {
+      if (!store.has(name)) store.set(name, []);
+      return store.get(name)!;
+    };
+    const match = (doc: Record<string, unknown>, filter: Record<string, unknown> = {}) =>
+      Object.entries(filter).every(([k, v]) => {
+        if (k === '$or' && Array.isArray(v)) return v.some((f) => match(doc, f as Record<string, unknown>));
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          const ops = v as Record<string, unknown>;
+          if ('$in' in ops && Array.isArray(ops.$in)) return ops.$in.includes(doc[k]);
+          if ('$ne' in ops) return doc[k] !== ops.$ne;
+          if ('$gt' in ops) return Number(doc[k]) > Number(ops.$gt);
+        }
+        return doc[k] === v;
+      });
+    const setNested = (doc: Record<string, unknown>, set: Record<string, unknown>) => Object.assign(doc, set);
+    const applyUpdate = (doc: Record<string, unknown>, update: Record<string, unknown>) => {
+      if (update.$set) setNested(doc, update.$set as Record<string, unknown>);
+      if (update.$inc) {
+        for (const [k, v] of Object.entries(update.$inc as Record<string, number>)) doc[k] = Number(doc[k] ?? 0) + v;
+      }
+      if (update.$push) {
+        for (const [k, v] of Object.entries(update.$push as Record<string, unknown>)) {
+          if (!Array.isArray(doc[k])) doc[k] = [];
+          const arr = doc[k] as unknown[];
+          if (v && typeof v === 'object' && '$each' in (v as Record<string, unknown>)) {
+            const spec = v as { $each: unknown[]; $slice?: number };
+            arr.push(...spec.$each);
+            if (typeof spec.$slice === 'number' && spec.$slice < 0) doc[k] = arr.slice(spec.$slice);
+          } else {
+            arr.push(v);
+          }
+        }
+      }
+    };
+    const cursor = (docs: Record<string, unknown>[]) => {
+      const api = {
+        sort: (s: Record<string, number>) => {
+          const [k, dir] = Object.entries(s)[0];
+          docs.sort((a, b) => (Number(a[k] ?? 0) - Number(b[k] ?? 0)) * dir);
+          return api;
+        },
+        limit: (n: number) => {
+          docs = docs.slice(0, n);
+          return api;
+        },
+        toArray: async () => docs,
+      };
+      return api;
+    };
+    return {
+      store,
+      collection: (name: string) => ({
+        findOne: async (filter: Record<string, unknown>) => col(name).find((d) => match(d, filter)) ?? null,
+        find: (filter: Record<string, unknown> = {}) => cursor(col(name).filter((d) => match(d, filter))),
+        countDocuments: async (filter: Record<string, unknown> = {}) => col(name).filter((d) => match(d, filter)).length,
+        insertOne: async (doc: Record<string, unknown>) => { col(name).push(doc); return { insertedId: doc.legacyId ?? doc._id }; },
+        updateOne: async (filter: Record<string, unknown>, update: Record<string, unknown>, opts?: { upsert?: boolean }) => {
+          let doc = col(name).find((d) => match(d, filter));
+          if (!doc && opts?.upsert) {
+            doc = { ...filter, ...(update.$setOnInsert as Record<string, unknown> | undefined) };
+            col(name).push(doc);
+          }
+          if (doc) applyUpdate(doc, update);
+        },
+        updateMany: async (filter: Record<string, unknown>, update: Record<string, unknown>) => {
+          for (const d of col(name).filter((x) => match(x, filter))) applyUpdate(d, update);
+        },
+        deleteOne: async (filter: Record<string, unknown>) => {
+          const i = col(name).findIndex((d) => match(d, filter));
+          if (i >= 0) col(name).splice(i, 1);
+        },
+        findOneAndUpdate: async (filter: Record<string, unknown>, update: Record<string, unknown>, opts?: { upsert?: boolean }) => {
+          let doc = col(name).find((d) => match(d, filter));
+          if (!doc && opts?.upsert) { doc = { ...filter }; col(name).push(doc); }
+          if (doc) applyUpdate(doc, update);
+          return doc ?? null;
+        },
+      }),
+    };
+  }
+
+  it('enforces super-admin payment management, hides seller details, assigns a mediator, and gates deal closure', async () => {
+    const db = makeFakeDb();
+    await db.collection('profiles').insertOne({ legacyId: 'buyer', role: 'buyer', name: 'Asha', email: 'asha@test.local' });
+    await db.collection('profiles').insertOne({ legacyId: 'seller', role: 'seller', name: 'Ravi', email: 'ravi@test.local' });
+    await db.collection('profiles').insertOne({ legacyId: 'med1', role: 'admin', name: 'Mediator One', email: 'med1@bossgrid.in' });
+    await db.collection('profiles').insertOne({ legacyId: 'sa1', role: 'super_admin', name: 'Super One', email: 'sa1@bossgrid.in' });
+    await db.collection('listings').insertOne({ legacyId: 10, token: 'BGTOKEN1', sellerId: 'seller', expectedPrice: 10000, status: 'listing_approved' });
+
+    const rpcs = createRpcHandlers(db as never, loadConfig({}), { ready: false });
+    const buyer = { id: 'buyer', role: 'buyer' };
+    const seller = { id: 'seller', role: 'seller' };
+    const admin = { id: 'med1', role: 'admin' };
+    const superAdmin = { id: 'sa1', role: 'super_admin' };
+
+    // Only super_admin can add/approve/remove payment options
+    await expect(rpcs.save_payment_option({ p_option: { kind: 'upi', label: 'Main UPI', upi: 'bg@upi' } }, admin)).rejects.toThrow(/Super admin only/);
+    const added = await rpcs.save_payment_option({ p_option: { kind: 'upi', label: 'Main UPI', upi: 'bg@upi' } }, superAdmin);
+
+    // Buying creates a mediated 3-party conversation & assigns an admin mediator
+    const orderId = await rpcs.buy_listing({ p_token: 'BGTOKEN1' }, buyer);
+    const order = await db.collection('orders').findOne({ legacyId: orderId }) as Record<string, unknown>;
+    expect(order.mediatorId).toBe('med1');
+    expect(order.amount).toBe(13000);
+    expect(order.payout).toBe(10000);
+    const convId = Number(order.conversationId);
+
+    // Unapproved payment option cannot be shared or exposed
+    expect(await rpcs.chat_payment({ p_id: convId }, buyer)).toMatchObject({ options: [] });
+    await expect(rpcs.share_payment({ p_id: convId, p_via: 'upi', p_orders: [orderId], p_option_id: added.id }, admin)).rejects.toThrow(/not approved/);
+
+    // Approve option -> buyer/staff see it, seller gets null, mediator can share it
+    await rpcs.approve_payment_option({ p_id: added.id }, superAdmin);
+    expect(await rpcs.chat_payment({ p_id: convId }, seller)).toBeNull();
+    const payForBuyer = await rpcs.chat_payment({ p_id: convId }, buyer) as { options: { id: string }[] };
+    expect(payForBuyer.options).toHaveLength(1);
+    await rpcs.share_payment({ p_id: convId, p_via: 'upi', p_orders: [orderId], p_option_id: added.id }, admin);
+
+    // Full gated deal flow: mediator cannot close before all 3 approvals
+    await rpcs.mark_payment_sent({ p_id: orderId, p_note: 'UTR123' }, buyer);
+    await expect(rpcs.confirm_payment({ p_id: orderId, p_ref: 'UTR123', p_hold: false }, admin)).rejects.toThrow(/Super admin only/);
+    await rpcs.confirm_payment({ p_id: orderId, p_ref: 'UTR123', p_hold: false }, superAdmin);
+    await expect(rpcs.set_order_status({ p_id: orderId, p_status: 'completed' }, admin)).rejects.toThrow(/delivery confirmation/i);
+    await rpcs.confirm_delivery({ p_id: orderId }, buyer);
+    await expect(rpcs.approve_settlement({ p_id: orderId }, admin)).rejects.toThrow(/Super admin only/);
+    await expect(rpcs.set_order_status({ p_id: orderId, p_status: 'completed' }, admin)).rejects.toThrow(/settlement review/i);
+    await rpcs.approve_settlement({ p_id: orderId }, superAdmin);
+    await rpcs.set_order_status({ p_id: orderId, p_status: 'completed' }, admin);
+
+    const closed = await db.collection('orders').findOne({ legacyId: orderId }) as Record<string, unknown>;
+    expect(closed.status).toBe('completed');
+    expect(closed.closedBy).toBe('Mediator One');
+    expect((closed.history as unknown[]).length).toBeGreaterThanOrEqual(6);
+
+    // Remove payment option
+    await rpcs.remove_payment_option({ p_id: added.id }, superAdmin);
+    const payDoc = await db.collection('pay_details').findOne({ _id: 'singleton' }) as { options: unknown[] };
+    expect(payDoc.options).toHaveLength(0);
   });
 });

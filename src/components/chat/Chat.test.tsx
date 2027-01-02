@@ -52,7 +52,7 @@ const show = (path: string, page: ReactNode) => render(
 const row = (name: RegExp) => screen.findByRole('link', { name }); // a chat in the list
 
 async function openChat(role: Role) {
-  show('/admin/chats', <Admin userId="u" role={role} />);
+  show('/chat', <Chat userId="u" staff superAdmin={role === 'super_admin'} base="/chat" />);
   fireEvent.click(await row(/Buyer and seller/));
 }
 
@@ -140,19 +140,20 @@ it('shows the team every chat on the Chat page, closed and support chats too, an
 
 it('gives every chat its own address: an email can open it, the list leads to it, and the arrow goes back to the list', async () => {
   rows.conversations = CHATS;
-  for (const [base, page] of [['/chat', <ChatPage key="p" />], ['/admin/chats', <Admin key="a" userId="u" role="super_admin" />]] as const) {
-    me.role = 'super_admin';
-    show(`${base}/7`, page);
-    expect(await within(screen.getByRole('region', { name: 'Messages' })).findByText(/#7$/)).toBeTruthy(); // the number once: in the name of the chat
-    expect((await row(/A member asked the team/)).getAttribute('aria-current')).toBe('page');
-    fireEvent.click(await row(/· closed/));
-    expect(address()).toBe(`${base}/6`);
-    expect(await screen.findByText(/· chat #6/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: 'Back to chats' }));
-    expect(address()).toBe(base);
-    expect(screen.getByText(/^Pick a chat/)).toBeTruthy();
-    cleanup();
-  }
+  me.role = 'super_admin';
+  show('/chat/7', <ChatPage key="p" />);
+  expect(await within(screen.getByRole('region', { name: 'Messages' })).findByText(/#7$/)).toBeTruthy(); // the number once: in the name of the chat
+  expect((await row(/A member asked the team/)).getAttribute('aria-current')).toBe('page');
+  fireEvent.click(await row(/· closed/));
+  expect(address()).toBe('/chat/6');
+  expect(await screen.findByText(/· chat #6/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('link', { name: 'Back to chats' }));
+  expect(address()).toBe('/chat');
+  expect(screen.getByText(/^Pick a chat/)).toBeTruthy();
+  cleanup();
+  // Confirm /admin/chats no longer lives inside the Directory tab bar
+  show('/admin/chats', <Admin key="a" userId="u" role="super_admin" />);
+  expect(screen.queryByRole('link', { name: 'chats' })).toBeNull();
 });
 
 it('says so when the chat of a link is gone or is not theirs, but not before the chats are loaded', async () => {
@@ -220,18 +221,13 @@ it('lets a super admin answer in a closed chat, and says that the answer opens i
   await waitFor(() => expect(rpc).toHaveBeenCalledWith('send_message', { p_id: 6, p_body: 'Can I still help?' }));
 });
 
-it('opens the chats of the Admin panel on all of them for a super admin, and keeps a closed one read-only for other admins', async () => {
+it('shows all chats on the dedicated Chat page for a super admin, and keeps a closed one read-only for other admins', async () => {
   rows.conversations = CHATS;
-  const openTab = (role: Role) => {
-    show('/admin', <Admin userId="u" role={role} />);
-    fireEvent.click(screen.getByRole('link', { name: 'chats' }));
-    expect(address()).toBe('/admin/chats');
-  };
-  openTab('super_admin');
+  show('/chat', <Chat userId="u" staff superAdmin base="/chat" start="all" />);
   expect(await row(/· closed/)).toBeTruthy();
   cleanup();
-  openTab('admin');
-  fireEvent.click(screen.getByRole('button', { name: 'open' })); // pressed at first; pressing it again shows closed ones too
+  show('/chat', <Chat userId="u" staff superAdmin={false} base="/chat" start="open" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'open' })); // pressed at first; pressing it again shows closed ones too
   fireEvent.click(await row(/· closed/));
   expect(screen.getByText('This chat is closed.')).toBeTruthy();
   expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();

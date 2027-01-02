@@ -25,7 +25,11 @@ vi.mock('../../lib/photos', async (original) => ({ ...(await original<typeof imp
 
 const LISTING: Listing = {
   id: 7, token: 'BG1', status: 'listing_approved', reviewer_note: null, kind: 'account', name: '', town_hall: 16, xp: 200, war_stars: null, clan_level: null, clan_league: '', clan_members: null,
-  notes: '', expected_price: 100, items: ['barbarian_king'], photos: [{ id: 1, category: 'Heroes', status: 'approved', original_path: 'o.jpg', public_path: 'p.jpg' }],
+  notes: '', expected_price: 100, items: ['barbarian_king'], photos: [
+    { id: 1, category: 'Heroes', status: 'approved', original_path: 'o1.jpg', public_path: 'p1.jpg' },
+    { id: 2, category: 'Profile', status: 'approved', original_path: 'o2.jpg', public_path: 'p2.jpg' },
+    { id: 3, category: 'Home Village', status: 'approved', original_path: 'o3.jpg', public_path: 'p3.jpg' },
+  ],
   tag_enc: 'x', cover_photo: null, hero_levels: {}, gems: null, capital_hall: null, war_wins: null,
 };
 beforeEach(() => {

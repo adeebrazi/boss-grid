@@ -10,7 +10,7 @@
       "destination": "/api/index.mjs"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|__/).*)",
       "destination": "/index.html"
     }
   ],
@@ -37,6 +37,19 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=31536000"
+        }
+      ]
+    },
+    {
+      "source": "/__/auth/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
         }
       ]
     }

@@ -136,43 +136,75 @@ describe('following every order', () => {
   });
 });
 
+describe('mediated deal gates and history', () => {
+  it('lets buyer mark payment sent and confirm delivery, and super admin approve settlement', async () => {
+    rows.orders = [order(11, 'agreed', { mediator_name: 'Mediator One', history: [{ id: 'h1', status: 'agreed', event: 'Order created', actor: 'asha', actorLabel: 'Asha', at: '2026-12-20T10:00:00Z' }] })];
+    render(<MemoryRouter><DialogHost /><Orders userId="asha" mine /></MemoryRouter>);
+    expect(await screen.findByText(/Assigned mediator:/)).toBeTruthy();
+    expect(screen.getByText(/Order history \(1\)/)).toBeTruthy();
+    press('I have sent payment');
+    await answer('Mark payment sent', 'UTR999888');
+    expect(rpc).toHaveBeenCalledWith('mark_payment_sent', { p_id: 11, p_note: 'UTR999888' });
+    cleanup();
+
+    rows.orders = [order(11, 'payment_received', { payment_reviewed_by: 'Super Admin', payment_reviewed_at: '2026-12-21T10:00:00Z' })];
+    render(<MemoryRouter><DialogHost /><Orders userId="asha" mine /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm delivery' }));
+    await answer('Confirm delivery');
+    expect(rpc).toHaveBeenCalledWith('confirm_delivery', { p_id: 11 });
+    cleanup();
+
+    rows.orders = [order(11, 'handover', {
+      payment_reviewed_by: 'Super Admin', payment_reviewed_at: '2026-12-21T10:00:00Z',
+      delivery_confirmed_by: 'Asha', delivery_confirmed_at: '2026-12-22T10:00:00Z',
+    })];
+    await openOrders('super_admin');
+    fireEvent.click(within(card(11)).getByRole('button', { name: 'Approve settlement review' }));
+    await answer('Approve settlement');
+    expect(rpc).toHaveBeenCalledWith('approve_settlement', { p_id: 11 });
+  });
+});
+
 describe('where buyers pay', () => {
-  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  const save = () => act(async () => { press('Save payment details'); });
-  const saved = () => rpc.mock.calls.filter(([name]) => name === 'set_pay_details').map(([, args]) => args);
   const open = async (role: Role) => {
     openAdmin(role);
     await screen.findByText(/^No orders yet/);
   };
 
-  it('is typed in by super admins only', async () => {
+  it('hides payment settings from regular admins so only super admins can add, edit, approve, or remove options', async () => {
     await open('admin');
-    expect(screen.queryByText(/^Where buyers pay/)).toBeNull();
-    cleanup();
-    await open('super_admin');
-    expect(await screen.findByText('Where buyers pay: nothing added yet')).toBeTruthy();
-    type('UPI ID', 'test@bank');
-    type('Account holder', 'Test Holder');
-    type('Account number', '000011112222');
-    type('IFSC', 'TEST0123456');
-    await save();
-    expect(saved()).toEqual([{ p_upi: 'test@bank', p_holder: 'Test Holder', p_account: '000011112222', p_ifsc: 'TEST0123456', p_branch: '', p_paypal_qr: null }]);
+    expect(screen.queryByRole('region', { name: 'Payment settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add payment option/ })).toBeNull();
   });
 
-  it('shows what is saved, and takes the PayPal code as a small picture that can be removed', async () => {
-    rows.pay_details = { upi: 'test@bank', account: null, ifsc: null, holder: null, branch: null, paypal_qr: 'data:image/jpeg;base64,OLD', updated_at: '1' };
+  it('lets super admins add, approve, edit, and remove payment options with audit history', async () => {
+    rows.pay_details = [{
+      approvedVersion: 1,
+      options: [{ id: 'pay_1', kind: 'upi', label: 'Primary UPI', upi: 'demo@upi', enabled: true, approved: false }],
+      audit: [{ id: 'a1', version: 1, action: 'added', actorLabel: 'Owner', at: '2027-01-01T00:00:00Z', summary: 'Added "Primary UPI" (upi) — pending approval' }],
+    }];
     await open('super_admin');
-    expect(await screen.findByText('Where buyers pay: UPI, PayPal')).toBeTruthy();
-    expect((screen.getByLabelText('UPI ID') as HTMLInputElement).value).toBe('test@bank');
-    expect(screen.getByRole('img', { name: 'PayPal QR code' }).getAttribute('src')).toBe('data:image/jpeg;base64,OLD');
-    press('Remove the picture');
-    await save();
-    toJpeg.mockResolvedValueOnce(new Blob([new Uint8Array(400_000)])); // too heavy for the database once written as text
-    const file = new File(['x'], 'qr.png', { type: 'image/png' });
-    await act(async () => { fireEvent.change(screen.getByLabelText('Add the picture'), { target: { files: [file] } }); });
-    expect((await screen.findByRole('img', { name: 'PayPal QR code' })).getAttribute('src')).toMatch(/^data:.*base64,anBn$/);
-    expect(toJpeg.mock.calls).toEqual([[file, 800], [file, 500]]);
-    await save();
-    expect(saved().map((args) => (args as { p_paypal_qr: string | null }).p_paypal_qr)).toEqual([null, expect.stringMatching(/base64,anBn$/)]);
+    expect(screen.getByRole('region', { name: 'Payment settings' })).toBeTruthy();
+    expect(screen.getByText('Pending approval')).toBeTruthy();
+    expect(screen.getByText(/Payment settings audit history \(1\)/)).toBeTruthy();
+
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Approve' })); });
+    expect(rpc).toHaveBeenCalledWith('approve_payment_option', { p_id: 'pay_1' });
+
+    const removeBtn = await screen.findByRole('button', { name: 'Remove' });
+    await vi.waitFor(() => expect((removeBtn as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(removeBtn);
+    await answer('Remove');
+    expect(rpc).toHaveBeenCalledWith('remove_payment_option', { p_id: 'pay_1' });
+
+    const addBtn = await screen.findByRole('button', { name: /Add payment option/ });
+    await vi.waitFor(() => expect((addBtn as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(addBtn);
+    fireEvent.change(screen.getByLabelText('Display label'), { target: { value: 'Backup UPI' } });
+    fireEvent.change(screen.getByLabelText('UPI ID'), { target: { value: 'backup@upi' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save payment option' })); });
+    expect(rpc).toHaveBeenCalledWith('save_payment_option', {
+      p_option: expect.objectContaining({ kind: 'upi', label: 'Backup UPI', upi: 'backup@upi' }),
+    });
   });
 });
